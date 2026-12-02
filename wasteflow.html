@@ -1,0 +1,2596 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WasteFlow — Circular Waste Management (Static)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --emerald: #047857;
+      --emerald-hover: #065f46;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --sky: #0369a1;
+      --sky-hover: #075985;
+      --sky-soft: #f0f9ff;
+      --sky-border: #bae6fd;
+      --amber: #b45309;
+      --amber-hover: #92400e;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      font-family: 'Plus Jakarta Sans', 'Public Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+    html.a11y-large-text { font-size: 18px; }
+    html.a11y-high-contrast body { background: #ffffff; color: #020617; }
+    html.a11y-high-contrast .card,
+    html.a11y-high-contrast .glass-bar { border-color: #0f172a !important; }
+
+    body { margin: 0; padding-bottom: 84px; min-height: 100vh; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    h1, h2, h3, h4, p { margin: 0; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .top-header-wrap { position: sticky; top: 10px; z-index: 30; padding: 0 14px; }
+    .glass-bar {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      border-radius: 999px;
+    }
+    .top-bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 14px;
+      min-height: 54px;
+    }
+    .brand-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: transparent; border: none; padding: 2px 4px;
+      font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #065f46);
+      color: #fff; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .sync-pill {
+      display: none; align-items: center; gap: 6px;
+      font-size: 0.75rem; color: var(--muted);
+      padding-left: 10px; border-left: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #059669; display: inline-block; }
+    .dot.offline { background: #94a3b8; }
+
+    .desktop-nav {
+      display: none;
+      align-items: center; gap: 4px;
+      background: rgba(15, 23, 42, 0.045);
+      padding: 4px; border-radius: 999px;
+    }
+    .nav-btn {
+      border: none; background: transparent;
+      padding: 6px 14px; border-radius: 999px;
+      font-size: 0.875rem; font-weight: 600; color: var(--muted);
+      white-space: nowrap; transition: background .15s, color .15s;
+    }
+    .nav-btn:hover { color: var(--ink); }
+    .nav-btn.active {
+      background: linear-gradient(145deg, #ffffff, #ecfdf5);
+      color: #064e3b;
+      box-shadow: 0 4px 12px -2px rgba(4, 120, 87, 0.22), 0 0 0 1px rgba(4, 120, 87, 0.14);
+    }
+
+    .util-group { display: flex; align-items: center; gap: 8px; }
+    .pill-control {
+      height: 36px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.9);
+      font-size: 0.82rem; font-weight: 600; color: var(--ink);
+      display: inline-flex; align-items: center; gap: 6px;
+      position: relative;
+    }
+    .pill-control:hover { background: #ffffff; }
+    .badge-count {
+      position: absolute; top: -4px; right: -4px;
+      min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+      background: var(--emerald); color: #fff; font-size: 0.68rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 2px solid #fff;
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.07);
+      border-radius: 999px;
+      padding: 5px 8px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .bottom-btn {
+      position: relative;
+      border: none; background: transparent;
+      width: 50px; height: 42px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; color: var(--muted);
+    }
+    .bottom-btn.active {
+      background: linear-gradient(145deg, #ffffff, #d1fae5);
+      color: var(--emerald);
+      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.22);
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav { display: inline-flex; }
+      .sync-pill { display: inline-flex; }
+    }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 24px 16px; }
+    .container-narrow { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+    .grid { display: grid; gap: 18px; }
+    .grid-2 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-12 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    @media (min-width: 768px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 960px) {
+      .grid-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .col-5 { grid-column: span 5 / span 5; }
+      .col-7 { grid-column: span 7 / span 7; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-interactive {
+      text-align: left; width: 100%;
+      transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+    .card-interactive:hover {
+      border-color: var(--emerald);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -8px rgba(4, 120, 87, 0.16);
+    }
+    .card-selected-emerald { background: #f0fdf4; border-color: var(--emerald); }
+    .card-selected-sky { background: #f0f9ff; border-color: var(--sky); }
+    .card-selected-amber { background: #fffbeb; border-color: var(--amber); }
+
+    .stack > * + * { margin-top: 16px; }
+    .stack-sm > * + * { margin-top: 10px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+
+    .title-xl { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: -0.02em; }
+    .title-lg { font-size: 1.25rem; font-weight: 700; }
+    .title-md { font-size: 1.05rem; font-weight: 700; }
+    .text-sm { font-size: 0.875rem; }
+    .text-xs { font-size: 0.78rem; }
+    .muted { color: var(--muted); }
+    .subtle { color: var(--subtle); }
+    .text-emerald { color: var(--emerald); }
+    .text-sky { color: var(--sky); }
+    .text-amber { color: var(--amber); }
+
+    label.field-label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .input, .select, .textarea {
+      width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: #fff;
+      font-size: 0.9rem; outline: none;
+    }
+    .input, .select { height: 42px; }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+    }
+
+    .btn {
+      min-height: 42px; padding: 0 16px; border-radius: var(--radius-sm);
+      border: 1px solid transparent; font-size: 0.88rem; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background .15s, border-color .15s;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-full { width: 100%; }
+    .btn-primary { background: var(--emerald); color: #fff; }
+    .btn-primary:hover { background: var(--emerald-hover); }
+    .btn-sky { background: var(--sky); color: #fff; }
+    .btn-sky:hover { background: var(--sky-hover); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-amber:hover { background: var(--amber-hover); }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-outline { background: #fff; border-color: var(--border-strong); color: var(--ink); }
+    .btn-outline:hover { background: var(--surface-soft); }
+    .btn-soft-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
+    .btn-danger { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+
+    .tabs {
+      display: inline-flex; gap: 4px; padding: 4px;
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    }
+    .tab-btn {
+      min-height: 36px; padding: 0 14px; border-radius: 9px;
+      border: none; background: transparent;
+      font-size: 0.85rem; font-weight: 600; color: var(--muted);
+    }
+    .tab-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .alert {
+      border-radius: var(--radius-sm); padding: 12px 14px; font-size: 0.88rem;
+      border: 1px solid transparent;
+    }
+    .alert-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: #064e3b; }
+    .alert-amber { background: var(--amber-soft); border-color: var(--amber-border); color: #78350f; }
+    .alert-red { background: var(--red-soft); border-color: var(--red-border); color: #7f1d1d; }
+    .alert-soft { background: var(--surface-soft); border-color: var(--border); color: var(--ink); }
+
+    .icon-box {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; border: 1px solid var(--border);
+    }
+    .icon-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
+    .icon-sky { background: var(--sky-soft); border-color: var(--sky-border); color: var(--sky); }
+    .icon-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .kpi-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+    .kpi-val { font-size: 1.1rem; font-weight: 800; }
+
+    .switch {
+      width: 46px; height: 26px; border-radius: 999px; border: none;
+      background: #cbd5e1; position: relative; transition: background .18s; flex-shrink: 0;
+    }
+    .switch[aria-checked="true"] { background: var(--emerald); }
+    .switch-knob {
+      width: 20px; height: 20px; border-radius: 50%; background: #fff;
+      position: absolute; top: 3px; left: 3px; transition: transform .18s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .switch[aria-checked="true"] .switch-knob { transform: translateX(20px); }
+
+    @keyframes mascotBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes mascotJaw { 0% { transform: rotate(0deg); } 100% { transform: rotate(-10deg); } }
+    .mascot-float { animation: mascotBob 3.4s ease-in-out infinite; }
+    .mascot-jaw { transform-origin: 110px 95px; }
+    .mascot-talking .mascot-jaw { animation: mascotJaw 0.24s ease-in-out infinite alternate; }
+
+    .backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.35);
+      display: flex;
+    }
+    .drawer {
+      margin-left: auto; width: 100%; max-width: 410px; height: 100%;
+      background: #fff; border-left: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      box-shadow: -8px 0 30px rgba(15, 23, 42, 0.16);
+    }
+    .modal-center { align-items: center; justify-content: center; padding: 16px; }
+    .modal-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 20px;
+      max-width: 430px; width: 100%; padding: 24px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+    }
+    .divider-list > * + * { border-top: 1px solid var(--border); }
+
+    .chat-scroll { max-height: 320px; overflow-y: auto; padding-right: 4px; }
+    .chat-user {
+      background: var(--emerald-soft); border: 1px solid var(--emerald-border);
+      border-radius: 14px; padding: 12px 14px; margin-left: auto; max-width: 86%;
+    }
+    .chat-ai {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; margin-right: auto; max-width: 88%;
+    }
+
+    .ai-icon-btn { font-weight: 700; cursor: pointer; }
+    .ai-icon-btn.speaking { animation: dotPulse 1s ease-in-out infinite; }
+    .leafy-widget {
+      position: fixed; right: 10px; bottom: 82px; z-index: 45;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+      pointer-events: none;
+    }
+    .leafy-widget > * { pointer-events: auto; }
+    .leafy-bubble {
+      position: relative; background: var(--surface); border: 1px solid var(--emerald-border);
+      border-radius: 14px; padding: 8px 30px 8px 12px; font-size: .85rem; font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0,0,0,.12); max-width: 210px;
+    }
+    .leafy-close {
+      position: absolute; top: 2px; right: 4px; border: 0; background: transparent;
+      color: inherit; opacity: .6; cursor: pointer; font-size: .8rem; padding: 4px;
+    }
+    .leafy-btn {
+      border: 0; background: transparent; padding: 0; cursor: pointer;
+      width: 84px; height: 84px; border-radius: 50%;
+    }
+    .leafy-btn > .mascot-float { width: 84px !important; height: 84px !important; }
+    @media (min-width: 768px) { .leafy-widget { bottom: 18px; right: 18px; } }
+    .leafy-panel {
+      width: min(92vw, 360px); max-height: min(66vh, 520px); background: var(--surface);
+      border: 1px solid var(--emerald-border); border-radius: 18px; padding: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.2); display: flex; flex-direction: column; gap: 10px;
+    }
+    .leafy-panel-head { gap: 8px; }
+    .leafy-messages { overflow-y: auto; flex: 1; min-height: 90px; max-height: 300px; padding-right: 4px; }
+    .leafy-panel .chat-user, .leafy-panel .chat-ai { max-width: 94%; }
+    .chip-btn {
+      border: 1px solid var(--emerald-border); background: var(--emerald-soft); color: inherit;
+      border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .82rem; cursor: pointer;
+    }
+    .chip-btn:hover { filter: brightness(.97); }
+    .dot.pulse { animation: dotPulse 1s ease-in-out infinite; }
+    @keyframes dotPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(1.4); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dot.pulse { animation: none; }
+      .mascot-float, .mascot-talking .mascot-jaw { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const I18N = {
+      en: {
+        brand: 'WasteFlow',
+        navSectors: 'Sectors',
+        navRequests: 'Requests',
+        navGuides: 'AI Guides',
+        navPrivacy: 'Privacy & Sync',
+        back: 'Back',
+        signOut: 'Sign Out',
+        signUp: 'Create Account',
+        signIn: 'Sign In',
+        quickDemo: 'Quick Demo · Ramesh Kumar',
+        biometricSignIn: 'Sign in with Biometrics',
+        fullName: 'Full Name',
+        phone: 'Phone Number',
+        village: 'Village / City / District',
+        password: 'Password',
+        confirmPassword: 'Confirm Password',
+        chooseSector: 'Select Waste Management Sector',
+        ruralTitle: 'Rural',
+        ruralSub: 'Crop residue · Household waste',
+        urbanTitle: 'Urban',
+        urbanSub: 'E-waste · Concrete · Medical',
+        industrialTitle: 'Industrial',
+        industrialSub: 'Hazardous waste · Effluent plants',
+        ruralHeading: 'Rural Waste Management',
+        cropResidue: 'Crop Residue',
+        cropResidueDesc: 'Paddy straw, wheat stubble, cotton stalks & husks without burning',
+        household: 'Household Waste',
+        householdDesc: 'Wet, dry, sanitary & greywater solutions under Swachh Bharat Mission',
+        ngoOption: 'NGO Network',
+        ngoOptionDesc: 'Connect with partner NGOs to sell crop residue with free field pickup',
+        manureOption: 'Compost Manure',
+        manureOptionDesc: 'Step-by-step AI guide & voice assistant for farm compost manure',
+        recycleOption: 'Recycle It Yourself',
+        recycleOptionDesc: 'Mulching, soil incorporation, fodder & biochar methods + AI voice chat',
+        farmerRole: 'Farmer',
+        ngoRole: 'NGO Partner',
+        producerRole: 'Producer',
+        recyclerRole: 'Authorized Recycler',
+        contractorRole: 'Contractor',
+        pcpbRole: 'PCPB Manager',
+        etpRole: 'ETP Plant Manager',
+        disposeIndustrial: 'Dispose Hazardous Waste',
+        notificationsTitle: 'Notifications',
+        markAllRead: 'Mark all read',
+        noNotifications: 'No notifications yet.',
+        privacyTitle: 'Privacy, Biometrics & Sync',
+        biometricLockTitle: 'Biometric Privacy Shield',
+        biometricLockDesc: 'Require passkey verification to reveal masked contacts and financial bills.',
+        maskContactTitle: 'Mask Contact Details Until Accepted',
+        maskContactDesc: 'Hide phone number and exact pickup address until a verified partner replies.',
+        localAiTitle: 'Offline-First AI Mode',
+        localAiDesc: 'Use on-device agricultural and waste guides without sending prompts online.',
+        highContrastTitle: 'High-Contrast Accessibility Mode',
+        largeTextTitle: 'Larger Accessible Text Size',
+        browserNotifyTitle: 'Browser Desktop Alerts',
+        unlockBtn: 'Unlock with Biometrics',
+        unlockPrompt: 'Verify biometrics to unlock private contact and billing details.',
+        listenGuide: 'Listen to Guide',
+        stopAudio: 'Stop Audio',
+        askPlaceholder: 'Ask a question about this guide...',
+        askBtn: 'Ask AI',
+        speakBtn: 'Voice Question',
+        mascotGreeting: "Hi! I'm Leafy. Explore these three smart ways to manage crop residue without burning.",
+        mascotPointNGO: 'NGO Network: Sell your stubble directly to partner NGOs with free on-field pickup.',
+        mascotPointManure: 'Compost Manure: Convert tough stalks and straw into rich organic farm compost.',
+        mascotPointRecycle: 'Recycle Yourself: Use surface mulching, soil incorporation, fodder, or biochar.'
+      },
+      te: {
+        brand: 'WasteFlow',
+        navSectors: 'రంగాలు',
+        navRequests: 'అభ్యర్థనలు',
+        navGuides: 'AI గైడ్లు',
+        navPrivacy: 'గోప్యత & సింక్',
+        back: 'వెనుకకు',
+        signOut: 'లాగ్ అవుట్',
+        signUp: 'ఖాతా తెరవండి',
+        signIn: 'లాగిన్',
+        quickDemo: 'త్వరిత డెమో · రమేష్ కుమార్',
+        biometricSignIn: 'బయోమెట్రిక్ లాగిన్',
+        fullName: 'పూర్తి పేరు',
+        phone: 'ఫోన్ నంబర్',
+        village: 'గ్రామం / పట్టణం / జిల్లా',
+        password: 'పాస్‌వర్డ్',
+        confirmPassword: 'పాస్‌వర్డ్ నిర్ధారించండి',
+        chooseSector: 'వ్యర్థాల నిర్వహణ రంగాన్ని ఎంచుకోండి',
+        ruralTitle: 'గ్రామీణ (Rural)',
+        ruralSub: 'పంట వ్యర్థాలు · గృహ వ్యర్థాలు',
+        urbanTitle: 'పట్టణ (Urban)',
+        urbanSub: 'ఇ-వేస్ట్ · కాంక్రీట్ · వైద్య',
+        industrialTitle: 'పారిశ్రామిక (Industrial)',
+        industrialSub: 'ప్రమాదకర వ్యర్థాలు · ETP ప్లాంట్లు',
+        ruralHeading: 'గ్రామీణ వ్యర్థాల నిర్వహణ',
+        cropResidue: 'పంట వ్యర్థాలు',
+        cropResidueDesc: 'వరి గడ్డి, గోధుమ వ్యర్థాలు మరియు పత్తి కట్టెలను కాల్చకుండా నిర్వహించండి',
+        household: 'గృహ వ్యర్థాలు',
+        householdDesc: 'స్వచ్ఛ భారత్ మిషన్ కింద తడి, పొడి, శానిటరీ & మురుగునీటి పరిష్కారాలు',
+        ngoOption: 'NGO నెట్‌వర్క్',
+        ngoOptionDesc: 'ఉచిత పికప్‌తో పంట వ్యర్థాలను విక్రయించడానికి NGO లను సంప్రదించండి',
+        manureOption: 'కంపోస్ట్ ఎరువు',
+        manureOptionDesc: 'సేంద్రియ ఎరువు తయారీకి AI గైడ్ మరియు వాయిస్ అసిస్టెంట్',
+        recycleOption: 'స్వయంగా రీసైకిల్ చేయండి',
+        recycleOptionDesc: 'మల్చింగ్, నేలలో కలపడం మరియు బయోచార్ పద్ధతులు + AI వాయిస్ చాట్',
+        farmerRole: 'రైతు',
+        ngoRole: 'NGO సంస్థ',
+        producerRole: 'ఉత్పత్తిదారు',
+        recyclerRole: 'అధీకృత రీసైక్లర్',
+        contractorRole: 'కాంట్రాక్టర్',
+        pcpbRole: 'PCPB మేనేజర్',
+        etpRole: 'ETP ప్లాంట్ మేనేజర్',
+        disposeIndustrial: 'ప్రమాదకర వ్యర్థాల పారవేత',
+        notificationsTitle: 'నోటిఫికేషన్లు',
+        markAllRead: 'అన్నీ చదివినట్లు గుర్తించు',
+        noNotifications: 'ఇంకా నోటిఫికేషన్లు లేవు.',
+        privacyTitle: 'గోప్యత, బయోమెట్రిక్స్ & సింక్',
+        biometricLockTitle: 'బయోమెట్రిక్ ప్రైవసీ షీల్డ్',
+        biometricLockDesc: 'ఫోన్ నంబర్లు మరియు బిల్లులను చూపించడానికి బయోమెట్రిక్ నిర్ధారణ అవసరం.',
+        maskContactTitle: 'అంగీకరించే వరకు సంప్రదింపు వివరాలను దాచు',
+        maskContactDesc: 'భాగస్వామి అంగీకరించే వరకు ఫోన్ నంబర్ మరియు చిరునామాను సురక్షితంగా ఉంచండి.',
+        localAiTitle: 'ఆఫ్‌లైన్-ఫస్ట్ AI మోడ్',
+        localAiDesc: 'నెట్‌వర్క్ లేకుండా పరికరంలోనే వ్యవసాయ మరియు వ్యర్థ గైడ్లను ఉపయోగించండి.',
+        highContrastTitle: 'అధిక కాంట్రాస్ట్ మోడ్',
+        largeTextTitle: 'పెద్ద అక్షరాల సైజు',
+        browserNotifyTitle: 'బ్రౌజర్ నోటిఫికేషన్ అలర్ట్‌లు',
+        unlockBtn: 'బయోమెట్రిక్స్‌తో అన్‌లాక్ చేయండి',
+        unlockPrompt: 'వ్యక్తిగత వివరాలను చూడటానికి బయోమెట్రిక్స్‌తో అన్‌లాక్ చేయండి.',
+        listenGuide: 'గైడ్ వినండి',
+        stopAudio: 'ఆడియో ఆపండి',
+        askPlaceholder: 'తెలుగులో ప్రశ్న అడగండి లేదా టైప్ చేయండి...',
+        askBtn: 'అడగండి',
+        speakBtn: 'తెలుగులో మాట్లాడండి',
+        mascotGreeting: 'నమస్కారం! నేను లీఫీ! పంట వ్యర్థాలను కాల్చకుండా నిర్వహించడానికి ఈ 3 మార్గాలను చూడండి.',
+        mascotPointNGO: 'NGO నెట్‌వర్క్: ఉచిత పికప్‌తో మీ పంట వ్యర్థాలను NGO లకు నేరుగా అమ్మండి.',
+        mascotPointManure: 'కంపోస్ట్ ఎరువు: పంట కాండాలను సారవంతమైన సేంద్రియ ఎరువుగా మార్చండి.',
+        mascotPointRecycle: 'స్వయంగా రీసైకిల్: మల్చింగ్, నేలలో కలపడం లేదా బయోచార్ పద్ధతులను వాడండి.'
+      },
+      hi: {
+        brand: 'WasteFlow',
+        navSectors: 'क्षेत्र',
+        navRequests: 'अनुरोध',
+        navGuides: 'AI गाइड',
+        navPrivacy: 'गोपनीयता और सिंक',
+        back: 'पीछे',
+        signOut: 'लॉग आउट',
+        signUp: 'खाता बनाएँ',
+        signIn: 'साइन इन',
+        quickDemo: 'त्वरित डेमो · रमेश कुमार',
+        biometricSignIn: 'बायोमेट्रिक से साइन इन करें',
+        fullName: 'पूरा नाम',
+        phone: 'फ़ोन नंबर',
+        village: 'गाँव / शहर / जिला',
+        password: 'पासवर्ड',
+        confirmPassword: 'पासवर्ड की पुष्टि करें',
+        chooseSector: 'अपशिष्ट प्रबंधन क्षेत्र चुनें',
+        ruralTitle: 'ग्रामीण (Rural)',
+        ruralSub: 'फसल अवशेष · घरेलू कचरा',
+        urbanTitle: 'शहरी (Urban)',
+        urbanSub: 'ई-कचरा · कंक्रीट · मेडिकल',
+        industrialTitle: 'औद्योगिक (Industrial)',
+        industrialSub: 'खतरनाक कचरा · ETP प्लांट',
+        ruralHeading: 'ग्रामीण अपशिष्ट प्रबंधन',
+        cropResidue: 'फसल अवशेष',
+        cropResidueDesc: 'पराली, भूसा और कपास के डंठल बिना जलाए प्रबंधित करें',
+        household: 'घरेलू कचरा',
+        householdDesc: 'स्वच्छ भारत मिशन के तहत गीला, सूखा और ग्रे-वाटर समाधान',
+        ngoOption: 'NGO नेटवर्क',
+        ngoOptionDesc: 'खेत से मुफ्त पिकअप और भुगतान के लिए NGO से जुड़ें',
+        manureOption: 'कम्पोस्ट खाद',
+        manureOptionDesc: 'जैविक खाद बनाने के लिए चरण-दर-चरण AI गाइड और वॉयस सहायता',
+        recycleOption: 'स्वयं रीसायकल करें',
+        recycleOptionDesc: 'मल्चिंग, मिट्टी में जुताई और बायोचार तरीके + AI वॉयस चैट',
+        farmerRole: 'किसान',
+        ngoRole: 'NGO भागीदार',
+        producerRole: 'उत्पादक',
+        recyclerRole: 'अधिकृत रिसाइक्लर',
+        contractorRole: 'ठेकेदार',
+        pcpbRole: 'PCPB प्रबंधक',
+        etpRole: 'ETP प्लांट प्रबंधक',
+        disposeIndustrial: 'खतरनाक कचरा निपटान',
+        notificationsTitle: 'सूचनाएँ',
+        markAllRead: 'सभी पढ़े गए चिह्नित करें',
+        noNotifications: 'अभी कोई सूचना नहीं है।',
+        privacyTitle: 'गोपनीयता, बायोमेट्रिक्स और सिंक',
+        biometricLockTitle: 'बायोमेट्रिक गोपनीयता लॉक',
+        biometricLockDesc: 'छिपे हुए फ़ोन नंबर और बिल दिखाने के लिए बायोमेट्रिक सत्यापन आवश्यक करें।',
+        maskContactTitle: 'स्वीकृति तक संपर्क विवरण छिपाएँ',
+        maskContactDesc: 'जब तक भागीदार जवाब न दे, फ़ोन नंबर और पता सुरक्षित रखें।',
+        localAiTitle: 'ऑफ़लाइन-फर्स्ट AI मोड',
+        localAiDesc: 'बिना नेटवर्क के डिवाइस पर कृषि और अपशिष्ट गाइड का उपयोग करें।',
+        highContrastTitle: 'उच्च-कंट्रास्ट एक्सेसिबिलिटी मोड',
+        largeTextTitle: 'बड़ा सुगम टेक्स्ट आकार',
+        browserNotifyTitle: 'ब्राउज़र डेस्कटॉप अलर्ट',
+        unlockBtn: 'बायोमेट्रिक से अनलॉक करें',
+        unlockPrompt: 'निजी संपर्क और बिल विवरण देखने के लिए बायोमेट्रिक से अनलॉक करें।',
+        listenGuide: 'गाइड सुनें',
+        stopAudio: 'ऑडियो रोकें',
+        askPlaceholder: 'इस गाइड के बारे में कोई प्रश्न पूछें...',
+        askBtn: 'AI से पूछें',
+        speakBtn: 'बोलकर पूछें',
+        mascotGreeting: 'नमस्ते! मैं लीफ़ी हूँ! पराली जलाए बिना फसल अवशेष प्रबंधन के ये 3 तरीके देखें।',
+        mascotPointNGO: 'NGO नेटवर्क: मुफ्त पिकअप के साथ सीधे NGO को फसल अवशेष बेचें।',
+        mascotPointManure: 'कम्पोस्ट खाद: सख्त डंठलों को उपजाऊ जैविक खाद में बदलें।',
+        mascotPointRecycle: 'स्वयं रीसायकल: मल्चिंग, जुताई या बायोचार विधि अपनाएँ।'
+      }
+    };
+
+    const AI_GUIDES = {
+      manure: {
+        en: {
+          title: 'How to Make Compost Manure from Crop Residue',
+          summary: 'Chop tough stalks and straw into small pieces, layer them with nitrogen-rich greens or animal dung in a damp, aerated heap, and turn every 1–2 weeks until dark, crumbly compost forms.',
+          sections: [
+            { heading: '1. Prepare Crop Residue and Ingredients', bullets: [
+              'Chop or crush hard residue into smaller pieces so microbes decompose them faster.',
+              'Wilt wet greens for 2–3 days before piling so they do not mat and block airflow.',
+              'Balance carbon and nitrogen: 2–3 parts dry carbon residue to 1 part nitrogen greens or dung.',
+              'Add a little topsoil, finished compost, or cow dung/buttermilk as a microbial starter.'
+            ]},
+            { heading: '2. Build & Maintain the Pile', bullets: [
+              'Start with a 4–6 inch coarse base of dry twigs or straw for drainage.',
+              'Dampen each layer like a wrung-out sponge and turn every 1–2 weeks.',
+              'Harvest in 4–12+ weeks once dark brown, earthy-smelling, and crumbly.'
+            ]}
+          ],
+          qa: [
+            { keys: ['time', 'week', 'days', 'ready'], ans: 'Compost manure takes 4 to 12+ weeks depending on temperature, piece size, and turning every 1–2 weeks.' },
+            { keys: ['ratio', 'dung', 'nitrogen', 'carbon'], ans: 'Use roughly 2–3 parts dry carbon-rich crop residue to 1 part nitrogen-rich greens or animal dung, plus a handful of soil or buttermilk starter.' },
+            { keys: ['smell', 'wet', 'soggy', 'water'], ans: 'Keep moisture like a wrung-out sponge. If soggy or smelly, mix in dry straw and turn the pile.' }
+          ],
+          fallback: 'Chop stalks small, layer 2–3 parts dry residue with 1 part dung/greens over a coarse base, keep moist like a wrung-out sponge, and turn every 1–2 weeks.'
+        },
+        te: {
+          title: 'పంట వ్యర్థాలతో కంపోస్ట్ ఎరువు తయారీ విధానం',
+          summary: 'గట్టి కాండాలు మరియు గడ్డిని చిన్న ముక్కలుగా కత్తిరించి, నత్రజని అధికంగా ఉండే పచ్చి ఆకులు లేదా పశువుల పేడతో పొరలుగా వేసి, తేమగా ఉంచుతూ ప్రతి 1–2 వారాలకు ఒకసారి తిరగవేయాలి.',
+          sections: [
+            { heading: '1. పదార్థాలను సిద్ధం చేయడం', bullets: [
+              'గట్టి కాండాలను చిన్న ముక్కలుగా కత్తిరించండి.',
+              '2–3 భాగాల పొడి కార్బన్ వ్యర్థాలకు 1 భాగం పచ్చి ఆకులు లేదా ఆవు పేడ కలపండి.',
+              'కొద్దిగా మట్టి లేదా మజ్జిగను స్టార్టర్‌గా కలపండి.'
+            ]},
+            { heading: '2. నిర్వహణ మరియు సేకరణ', bullets: [
+              'అడుగున 4–6 అంగుళాల ఎండు గడ్డి వేసి పొరలుగా వేయండి.',
+              'ప్రతి 1–2 వారాలకు తిరగవేస్తే 4–12 వారాలలో సేంద్రియ ఎరువు సిద్ధమవుతుంది.'
+            ]}
+          ],
+          qa: [
+            { keys: ['సమయం', 'రోజులు', 'వారాలు', 'time'], ans: 'కంపోస్ట్ ఎరువు 4 నుండి 12 వారాలలో సిద్ధమవుతుంది.' },
+            { keys: ['పేడ', 'నిష్పత్తి', 'నీరు'], ans: '2–3 భాగాల గడ్డికి 1 భాగం పేడ కలిపి పిండిన స్పాంజిలా తేమ ఉంచాలి.' }
+          ],
+          fallback: 'కాండాలను చిన్న ముక్కలుగా చేసి 2–3:1 నిష్పత్తిలో పేడతో పొరలుగా వేసి ప్రతి 1–2 వారాలకు తిరగవేయండి.'
+        },
+        hi: {
+          title: 'फसल अवशेष से कम्पोस्ट खाद बनाने की विधि',
+          summary: 'सख्त डंठलों और पुआल को छोटे टुकड़ों में काटें, नाइट्रोजन युक्त हरी सामग्री या गोबर के साथ नम ढेर में परत लगाएं और हर 1–2 सप्ताह में पलटें।',
+          sections: [
+            { heading: '1. सामग्री तैयार करें', bullets: [
+              'सख्त डंठलों व पुआल को छोटे टुकड़ों में काटें।',
+              '2–3 भाग सूखे कार्बन अवशेष में 1 भाग गोबर या हरी सामग्री मिलाएं।'
+            ]},
+            { heading: '2. देखभाल और कटाई', bullets: [
+              'स्पंज जैसी नमी बनाए रखें और हर 1–2 सप्ताह में ढेर पलटें।',
+              '4–12 सप्ताह में गहरी भूरी भुरभुरी खाद तैयार हो जाएगी।'
+            ]}
+          ],
+          qa: [
+            { keys: ['समय', 'दिन', 'सप्ताह'], ans: 'कम्पोस्ट खाद 4 से 12 सप्ताह में तैयार हो जाती है।' },
+            { keys: ['गोबर', 'अनुपात'], ans: '2–3 भाग सूखे अवशेष के साथ 1 भाग गोबर या हरी पत्तियाँ मिलाएं।' }
+          ],
+          fallback: 'डंठलों को छोटा काटें, 2–3:1 अनुपात में परत लगाएं और हर 1–2 सप्ताह में पलटें।'
+        }
+      },
+      recycle: {
+        en: {
+          title: 'Recycle Crop Residue Yourself',
+          summary: 'Recycle crop residue on your farm via surface mulching, in-situ soil incorporation, livestock bedding, or biochar briquettes instead of burning.',
+          sections: [
+            { heading: '1. Surface Mulching & Soil Incorporation', bullets: [
+              'Spread straw evenly over soil to retain moisture, suppress weeds, and prevent erosion.',
+              'Or shred and mix into topsoil with a rotavator, waiting 10–20 days before sowing.'
+            ]},
+            { heading: '2. Fodder & Biochar', bullets: [
+              'Use clean dry straw as livestock fodder or bedding.',
+              'Convert excess dry stalks into biochar or compacted biomass briquettes.'
+            ]}
+          ],
+          qa: [
+            { keys: ['mulch', 'weeds', 'moisture'], ans: 'Surface mulching retains moisture, suppresses weeds, and protects topsoil.' },
+            { keys: ['soil', '10', '20', 'days'], ans: 'Wait 10–20 days after soil incorporation before sowing the next crop.' }
+          ],
+          fallback: 'Use surface mulching, in-situ soil incorporation (10–20 days wait), livestock fodder, or biochar briquettes.'
+        },
+        te: {
+          title: 'పంట వ్యర్థాలను మీరే రీసైకిల్ చేసే పద్ధతులు',
+          summary: 'మల్చింగ్, నేలలో కలిపి దున్నడం, పశువుల మేత లేదా బయోచార్ ద్వారా పంట వ్యర్థాలను ఉపయోగించండి.',
+          sections: [
+            { heading: '1. మల్చింగ్ & నేలలో కలపడం', bullets: [
+              'గడ్డిని నేలపై పరచడం వల్ల తేమ నిలుస్తుంది.',
+              'నేలలో కలిపిన తర్వాత 10–20 రోజులు ఆగి విత్తనాలు వేయండి.'
+            ]}
+          ],
+          qa: [{ keys: ['మల్చింగ్', '10', '20'], ans: 'నేలలో కలిపిన తర్వాత 10–20 రోజులు సమయం ఇవ్వండి.' }],
+          fallback: 'మల్చింగ్, నేలలో కలపడం, పశువుల మేత లేదా బయోచార్ పద్ధతులను వాడండి.'
+        },
+        hi: {
+          title: 'फसल अवशेष को स्वयं रीसायकल करने के तरीके',
+          summary: 'मल्चिंग, मिट्टी में जुताई, पशु चारे या बायोचार द्वारा फसल अवशेष का उपयोग करें।',
+          sections: [
+            { heading: '1. मल्चिंग और मिट्टी में जुताई', bullets: [
+              'पुआल फैलाने से नमी बचती है और खरपतवार रुकते हैं।',
+              'मिट्टी में मिलाने के 10–20 दिन बाद अगली बुवाई करें।'
+            ]}
+          ],
+          qa: [{ keys: ['मल्चिंग', '10', '20'], ans: 'मिट्टी में मिलाने के बाद 10–20 दिन प्रतीक्षा करें।' }],
+          fallback: 'सतह मल्चिंग, 10–20 दिन के अंतराल पर जुताई या बायोचार अपनाएं।'
+        }
+      },
+      household: {
+        en: {
+          title: 'Safe Rural Household Waste Disposal',
+          summary: 'Separate wet, dry, and hazardous/sanitary waste at home under Swachh Bharat Mission (Grameen) instead of burning openly.',
+          sections: [
+            { heading: '1. Segregate at Source', bullets: [
+              'Wet waste: Kitchen scraps and cow dung for backyard composting or biogas.',
+              'Dry waste: Clean paper, plastic, glass, and metal for Panchayat collection.',
+              'Hazardous/sanitary: Store batteries and expired medicines in sealed containers.'
+            ]},
+            { heading: '2. Greywater Soak Pits', bullets: [
+              'Route kitchen and bath greywater into a gravel-sand-brick soak pit.'
+            ]}
+          ],
+          qa: [
+            { keys: ['water', 'greywater', 'soak'], ans: 'Route greywater into a soak pit lined with gravel, sand, and bricks to prevent stagnation.' }
+          ],
+          fallback: 'Segregate wet, dry, and hazardous waste; compost kitchen scraps and route greywater to a soak pit.'
+        },
+        te: {
+          title: 'గ్రామీణ గృహ వ్యర్థాల సురక్షిత పారవేత',
+          summary: 'తడి, పొడి మరియు ప్రమాదకర వ్యర్థాలను వేరు చేసి కంపోస్ట్ మరియు ఇంకుడు గుంతలను వాడండి.',
+          sections: [{ heading: '1. వేరు చేయడం & ఇంకుడు గుంత', bullets: ['తడి వ్యర్థాలతో కంపోస్ట్, మురుగునీటికి ఇంకుడు గుంత వాడండి.'] }],
+          qa: [{ keys: ['నీరు', 'ఇంకుడు'], ans: 'ఇంకుడు గుంత మురుగునీటిని భూమిలోకి సురక్షితంగా పంపుతుంది.' }],
+          fallback: 'తడి, పొడి వ్యర్థాలను వేరు చేసి ఇంకుడు గుంతను ఉపయోగించండి.'
+        },
+        hi: {
+          title: 'सुरक्षित ग्रामीण घरेलू कचरा प्रबंधन',
+          summary: 'गीला, सूखा और खतरनाक कचरा अलग रखें, कम्पोस्ट व सोक पिट अपनाएं।',
+          sections: [{ heading: '1. पृथक्करण और सोक पिट', bullets: ['गीले कचरे से खाद बनाएं और गंदे पानी को सोक पिट में भेजें।'] }],
+          qa: [{ keys: ['पानी', 'सोक'], ans: 'सोक पिट गंदे पानी को जमीन में सोखकर मच्छरों से बचाता है।' }],
+          fallback: 'कचरा अलग रखें, सोक पिट बनाएं और प्लास्टिक न जलाएं।'
+        }
+      },
+      ewaste: {
+        en: {
+          title: 'Safe Household E-Waste Disposal',
+          summary: 'Wipe personal data, store batteries separately in a dry container, donate working electronics, and hand dead items to authorized recyclers.',
+          sections: [
+            { heading: '1. Data & Battery Safety', bullets: [
+              'Factory-reset phones and laptops after backing up files.',
+              'Never toss lithium-ion or button batteries into household trash bins.'
+            ]},
+            { heading: '2. Authorized Channels', bullets: [
+              'Never break open electronics yourself or give them to informal scrap dealers.'
+            ]}
+          ],
+          qa: [
+            { keys: ['battery', 'lithium'], ans: 'Store batteries in a cool, dry container away from metal and send them to a certified recycler.' },
+            { keys: ['data', 'wipe', 'reset'], ans: 'Back up files, sign out of accounts, and factory-reset before handover.' }
+          ],
+          fallback: 'Factory-reset devices, separate batteries, donate working items, and use authorized recyclers only.'
+        },
+        te: {
+          title: 'ఇంట్లో ఇ-వేస్ట్ సురక్షిత పారవేత',
+          summary: 'డేటా తొలగించి, బ్యాటరీలను వేరుగా ఉంచి, అధీకృత రీసైక్లర్లకు మాత్రమే ఇవ్వండి.',
+          sections: [{ heading: '1. భద్రత', bullets: ['ఫోన్లను ఫ్యాక్టరీ రీసెట్ చేసి బ్యాటరీలను విడిగా ఉంచండి.'] }],
+          qa: [{ keys: ['డేటా', 'బ్యాటరీ'], ans: 'ఫ్యాక్టరీ రీసెట్ చేసి అధీకృత రీసైక్లర్లకు ఇవ్వండి.' }],
+          fallback: 'డేటాను తొలగించి అధీకృత రీసైక్లర్లను మాత్రమే సంప్రదించండి.'
+        },
+        hi: {
+          title: 'घर पर ई-कचरा सुरक्षित निपटान',
+          summary: 'डेटा मिटाएँ, बैटरी अलग रखें और खराब सामान केवल अधिकृत रिसाइक्लर को दें।',
+          sections: [{ heading: '1. सुरक्षा', bullets: ['देने से पहले फ़ोन रीसेट करें और बैटरी कूड़े में न डालें।'] }],
+          qa: [{ keys: ['डेटा', 'बैटरी'], ans: 'फ़ैक्टरी रीसेट करें और बैटरी अधिकृत रिसाइक्लर को दें।' }],
+          fallback: 'डेटा मिटाएँ, बैटरी अलग रखें और केवल अधिकृत रिसाइक्लर का उपयोग करें।'
+        }
+      }
+    };
+
+    const INDUSTRIAL_GROUPS = [
+      { sector: 'Chemical & Petrochemical', items: [
+        { id: 'w0', name: 'Distillation bottoms', hazards: ['Ignitable', 'Toxic'], baseRate: 9000 },
+        { id: 'w1', name: 'Spent catalysts', hazards: ['Toxic'], baseRate: 15000 },
+        { id: 'w3', name: 'Process sludges', hazards: ['Toxic'], baseRate: 6500 }
+      ]},
+      { sector: 'Pharmaceutical & Bulk Drugs', items: [
+        { id: 'w5', name: 'Spent organic solvents', hazards: ['Ignitable', 'Toxic'], baseRate: 11000 },
+        { id: 'w7', name: 'Expired / rejected drugs', hazards: ['Toxic'], baseRate: 18000 },
+        { id: 'w8', name: 'Chemical ETP sludge', hazards: ['Toxic'], baseRate: 6000 }
+      ]},
+      { sector: 'Metal Finishing & Refineries', items: [
+        { id: 'w9', name: 'Acid / alkali pickling residues', hazards: ['Corrosive'], baseRate: 7000 },
+        { id: 'w11', name: 'Heavy metal sludges (Cr6+, Ni, Zn)', hazards: ['Toxic'], baseRate: 14000 },
+        { id: 'w12', name: 'Used lubricating oils', hazards: ['Ignitable'], baseRate: 5000 }
+      ]}
+    ];
+    const ALL_IND_TYPES = INDUSTRIAL_GROUPS.flatMap(g => g.items);
+
+    const STORE_KEY = 'wasteflow_static_v1';
+    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('wasteflow_static_sync') : null;
+
+    function createSeedState() {
+      const baseRates = {};
+      ALL_IND_TYPES.forEach(t => { baseRates[t.id] = t.baseRate; });
+      return {
+        users: [{ id: 'user-ramesh', name: 'Ramesh Kumar', phone: '+91 90000 00000', village: 'Khammam, Telangana', pass: 'demo123', hasBiometric: false }],
+        currentUser: null,
+        language: 'en',
+        view: 'auth',
+        privacy: {
+          maskContactUntilAccepted: true,
+          biometricLockEnabled: false,
+          localOnlyAi: false,
+          highContrast: false,
+          largeText: false,
+          browserNotifications: false,
+          geminiKey: ''
+        },
+        ngos: [
+          { id: 'ngo-greenfield', name: 'Green Field Collective', regId: 'NGO-TS-2026-01', district: 'Khammam, Telangana', phone: '+91 98480 11001', rating: '4.9', tagline: 'Zero-burn crop residue buyback and bio-briquette conversion with free tractor pickup.', rates: { paddy: 1850, wheat: 2250, cotton: 2400, maize: 1950, sugarcane: 1700 } },
+          { id: 'ngo-composthub', name: 'Rural Compost Hub', regId: 'NGO-TS-2026-02', district: 'Warangal, Telangana', phone: '+91 98480 11002', rating: '4.8', tagline: 'Fair crop-residue buyback and community bio-compost hubs across rural mandals.', rates: { paddy: 1900, wheat: 2200, cotton: 2550, maize: 2000, sugarcane: 1800 } },
+          { id: 'ngo-biomasstrust', name: 'Farm Biomass Trust', regId: 'NGO-AP-2026-03', district: 'Vijayawada, Andhra Pradesh', phone: '+91 98480 11003', rating: '4.7', tagline: 'Doorstep farm biomass collection for dairy fodder and clean rural power.', rates: { paddy: 1950, wheat: 2150, cotton: 2600, maize: 1950, sugarcane: 1750 } }
+        ],
+        recyclers: [
+          { id: 'rec-ecocircuit', name: 'EcoCircuit E-Waste', regId: 'CPCB-EW-401', city: 'Hyderabad, Telangana', phone: '+91 98480 22001', rating: '4.9', accepts: 'Mobiles, laptops, batteries, chargers', tagline: 'Certified collection of electronics with data destruction.' },
+          { id: 'rec-greenbyte', name: 'GreenByte Recyclers', regId: 'CPCB-EW-402', city: 'Warangal, Telangana', phone: '+91 98480 22002', rating: '4.8', accepts: 'TVs, monitors, printers, cables', tagline: 'Safe dismantling and metal recovery for electronics.' }
+        ],
+        concreteProviders: [
+          { id: 'cw-deccan', kind: 'concrete', name: 'Deccan Infra Recycling', city: 'Hyderabad, Telangana', phone: '+91 98480 33001', accepts: 'Demolition debris, RCC slabs, brick rubble', rating: '4.8' },
+          { id: 'cw-godavari', kind: 'concrete', name: 'Godavari Debris Solutions', city: 'Vijayawada, Andhra Pradesh', phone: '+91 98480 33002', accepts: 'RCC beams, pavement concrete, tile rubble', rating: '4.7' }
+        ],
+        medicalProviders: [
+          { id: 'mw-pcpb-hyd', kind: 'medical', name: 'Dr. Lakshmi Reddy · PCPB Unit', city: 'Hyderabad & Rangareddy', license: 'PCPB/BMW/2026/0412', phone: '+91 98480 44001', accepts: 'Yellow bag, red bag, sharps, expired medicines', rating: '4.9' },
+          { id: 'mw-pcpb-wgl', kind: 'medical', name: 'Dr. Srinivas Rao · PCPB Unit', city: 'Warangal & Khammam', license: 'PCPB/BMW/2026/0519', phone: '+91 98480 44002', accepts: 'Sharps containers, glassware, infectious dressings', rating: '4.8' }
+        ],
+        industrialPlants: [
+          { id: 'etp-patancheru', name: 'Patancheru Common Effluent Plant', city: 'Hyderabad Industrial Corridor', manager: 'Ravi Kumar', phone: '+91 98480 55001', what: 'Neutralization, solvent recovery, and heavy-metal sludge stabilization.', rating: '4.9', rates: Object.assign({}, baseRates) },
+          { id: 'etp-vizag', name: 'Coastal Enviro Treatment Centre', city: 'Visakhapatnam, Andhra Pradesh', manager: 'Anitha Sharma', phone: '+91 98480 55002', what: 'High-temperature hazardous incineration and chemical ETP sludge treatment.', rating: '4.8', rates: Object.assign({}, baseRates, { w5: 10500, w11: 13200 }) }
+        ],
+        requests: [],
+        notifications: [
+          { id: 'n-welcome', title: 'Static Offline Workspace Ready', message: 'All data persists locally and syncs live across open browser tabs.', read: false, createdAt: Date.now() }
+        ]
+      };
+    }
+
+    function loadPersisted() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const seed = createSeedState();
+      savePersisted(seed, false);
+      return seed;
+    }
+
+    function savePersisted(data, broadcast = true) {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(data));
+      } catch (e) {}
+      if (broadcast && bc) {
+        try { bc.postMessage({ type: 'sync', payload: data }); } catch (e) {}
+      }
+    }
+
+    let db = loadPersisted();
+    const ui = {
+      authTab: 'signup',
+      authError: '',
+      biometricUnlocked: false,
+      biometricModalOpen: false,
+      notificationsOpen: false,
+      isOnline: navigator.onLine,
+      pointing: 'none',
+      ruralTab: 'farmer',
+      ruralCrop: { cropType: 'paddy', tonnes: '4.5', acres: '3', address: '' },
+      ngoSearch: '',
+      selectedNgoId: null,
+      ruralNote: '',
+      urbanTab: 'citizen',
+      urbanSearch: '',
+      selectedUrbanId: null,
+      urbanForm: { hospital: 'Care Community Clinic', items: 'Old laptops, chargers & batteries', weight: '12', address: '', note: '' },
+      indTab: 'industry',
+      indWasteId: 'w5',
+      indTonnes: '4',
+      indAddress: '',
+      indSearch: '',
+      selectedPlantId: null,
+      indNote: '',
+      guideMode: 'manure',
+      voiceLang: 'en',
+      chatMessages: [],
+      aiQuestion: '',
+      aiThinking: false,
+      isSpeaking: false,
+      isListening: false,
+      interimTranscript: '',
+      leafyKey: '',
+      leafyHidden: false,
+      chatOpen: false,
+      speechSession: 0,
+      reqFilter: 'all',
+      feedback: ''
+    };
+
+    function t(key) {
+      return (I18N[db.language] && I18N[db.language][key]) || I18N.en[key] || key;
+    }
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    function inr(n) { return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+    function nowTime() { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+    function maskVal(val, mask, kind) {
+      const clean = String(val || '').trim();
+      if (!mask || !clean) return clean;
+      if (kind === 'phone') {
+        const d = clean.replace(/\D/g, '');
+        return d.length < 4 ? '••••' : '•••• •••• ' + d.slice(-2);
+      }
+      const parts = clean.split(',').map(x => x.trim()).filter(Boolean);
+      return parts.length > 1 ? 'Protected area · ' + parts[parts.length - 1] : 'Protected until accepted';
+    }
+    function notify(title, message, requestId) {
+      const n = { id: 'n-' + Date.now(), title, message, requestId, read: false, createdAt: Date.now() };
+      db.notifications.unshift(n);
+      db.notifications = db.notifications.slice(0, 40);
+      if (db.privacy.browserNotifications && 'Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body: message }); } catch (e) {}
+      }
+    }
+
+    let activeRec = null;
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    function stopSpeech() {
+      ui.speechSession += 1;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      ui.isSpeaking = false;
+      if (activeRec) { try { activeRec.abort(); } catch (e) {} activeRec = null; }
+      ui.isListening = false;
+    }
+
+    function splitSpeechChunks(text, maxLen = 160) {
+      const parts = String(text || '').split(/(?<=[.!?।॥])\s+/).map(s => s.trim()).filter(Boolean);
+      const chunks = [];
+      let cur = '';
+      for (const p of parts) {
+        if ((cur + ' ' + p).trim().length <= maxLen) {
+          cur = (cur + ' ' + p).trim();
+        } else {
+          if (cur) chunks.push(cur);
+          cur = p.length <= maxLen ? p : p.slice(0, maxLen);
+        }
+      }
+      if (cur) chunks.push(cur);
+      return chunks.length ? chunks : [String(text || '')];
+    }
+
+    function speak(text, lang) {
+      if (!('speechSynthesis' in window)) {
+        ui.feedback = 'Text-to-speech is not supported in this browser.';
+        render();
+        return;
+      }
+      const clean = String(text || '').replace(/[*_`#]/g, '').replace(/[•▪]/g, ', ').replace(/\n+/g, '. ').trim();
+      if (!clean) return;
+
+      ui.speechSession += 1;
+      const session = ui.speechSession;
+      window.speechSynthesis.cancel();
+
+      const loc = lang === 'te' ? 'te-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN';
+      const voices = window.speechSynthesis.getVoices();
+      const v = voices.find(x => x.lang.toLowerCase() === loc.toLowerCase()) ||
+                voices.find(x => x.lang.toLowerCase().startsWith(lang)) ||
+                (lang === 'te' ? voices.find(x => /telugu|తెలుగు/i.test(x.name)) : null);
+
+      const chunks = splitSpeechChunks(clean);
+      ui.isSpeaking = true;
+      render();
+
+      const speakNext = (idx) => {
+        if (ui.speechSession !== session || idx >= chunks.length) {
+          if (ui.speechSession === session) { ui.isSpeaking = false; render(); }
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(chunks[idx]);
+        u.lang = loc;
+        u.rate = 0.95;
+        if (v) u.voice = v;
+        u.onend = () => speakNext(idx + 1);
+        u.onerror = () => { if (ui.speechSession === session) { ui.isSpeaking = false; render(); } };
+        window.speechSynthesis.speak(u);
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      };
+
+      setTimeout(() => speakNext(0), 60);
+    }
+
+    function listenVoice(lang, onText) {
+      ui.feedback = '';
+      if (ui.isListening && activeRec) {
+        try { activeRec.stop(); } catch (e) {}
+        ui.isListening = false;
+        render();
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        ui.feedback = 'Voice input requires Chrome/Edge. Please type your question below.';
+        render();
+        return;
+      }
+      try {
+        // Stop any audio so the mic doesn't pick up the advisor's own voice
+        ui.speechSession += 1;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        ui.isSpeaking = false;
+
+        const rec = new SR();
+        activeRec = rec;
+        rec.lang = lang === 'te' ? 'te-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN';
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        let done = false;
+        let latest = '';
+
+        ui.isListening = true;
+        ui.interimTranscript = '';
+        render();
+
+        rec.onresult = (e) => {
+          let finalTxt = '', interimTxt = '';
+          for (let i = 0; i < e.results.length; i++) {
+            const txt = (e.results[i][0] && e.results[i][0].transcript) || '';
+            if (e.results[i].isFinal) finalTxt += txt + ' ';
+            else interimTxt += txt + ' ';
+          }
+          latest = (finalTxt + interimTxt).trim();
+          ui.interimTranscript = latest;
+          ['f-ai-q', 'f-leafy-q'].forEach(id => { const inp = document.getElementById(id); if (inp && latest) inp.value = latest; });
+          const banner = document.getElementById('voice-interim');
+          if (banner && latest) banner.textContent = latest;
+          if (finalTxt.trim() && !done) {
+            done = true;
+            ui.isListening = false;
+            onText(finalTxt.trim());
+          }
+        };
+
+        rec.onerror = (ev) => {
+          ui.isListening = false;
+          const err = ev && ev.error;
+          if (err === 'aborted') { render(); return; }
+          if (err === 'not-allowed' || err === 'service-not-allowed') {
+            ui.feedback = location.protocol === 'file:'
+              ? 'Chrome blocks the microphone on file:// pages. Run "python3 -m http.server 8080" and open http://localhost:8080/wasteflow.html'
+              : 'Microphone permission blocked. Allow mic access in your browser address bar.';
+          } else if (err === 'no-speech') {
+            ui.feedback = 'No speech heard. Tap Voice Question and speak clearly.';
+          } else if (err === 'network') {
+            ui.feedback = 'Voice recognition needs an internet connection. You can still type below.';
+          } else {
+            ui.feedback = 'Voice capture error (' + (err || 'unknown') + '). You can still type below.';
+          }
+          render();
+        };
+
+        rec.onend = () => {
+          ui.isListening = false;
+          if (activeRec === rec) activeRec = null;
+          if (!done && latest) {
+            done = true;
+            onText(latest);
+          } else {
+            render();
+          }
+        };
+
+        rec.start();
+      } catch (e) {
+        ui.isListening = false;
+        activeRec = null;
+        ui.feedback = 'Could not start microphone. Type your question below.';
+        render();
+      }
+    }
+
+    function localGuideAnswer(q, guide, lang) {
+      const ql = q.toLowerCase();
+      if (/^(hi|hello|hey|namaste|నమస్కారం|నమస్తే|नमस्ते)(\s|$|[!.,])/i.test(q.trim())) {
+        if (lang === 'te') return 'నమస్కారం! కంపోస్ట్ ఎరువు, పంట వ్యర్థాలు లేదా ఇ-వేస్ట్ గురించి అడగండి.';
+        if (lang === 'hi') return 'नमस्ते! कम्पोस्ट खाद, फसल अवशेष या ई-कचरे के बारे में पूछें।';
+        return 'Hello! Ask me anything about ' + guide.title + '.';
+      }
+      const acreM = q.match(/(\d+(\.\d+)?)\s*(acre|acres|ఎకర|एकड़)/i);
+      const tonM = q.match(/(\d+(\.\d+)?)\s*(tonne|tonnes|ton|tons|టన్ను|टन)/i);
+      if (acreM || tonM) {
+        const tonnes = tonM ? parseFloat(tonM[1]) : parseFloat(acreM[1]) * 1.8;
+        const dung = (tonnes * 0.35).toFixed(1);
+        const compost = (tonnes * 0.5).toFixed(1);
+        if (lang === 'te') return `మీ ${tonnes.toFixed(1)} టన్నుల పంట వ్యర్థాల కోసం: ${dung} టన్నుల పేడ కలపండి. 4–12 వారాలలో ${compost} టన్నుల ఎరువు తయారవుతుంది.`;
+        if (lang === 'hi') return `आपके ${tonnes.toFixed(1)} टन अवशेष के लिए: ${dung} टन गोबर मिलाएं। 4–12 सप्ताह में ${compost} टन खाद बनेगी।`;
+        return `For ${tonnes.toFixed(1)} tonnes of crop residue: add ~${dung} tonnes of dung/greens (2–3:1 ratio). Expected yield: ~${compost} tonnes of compost in 4–12+ weeks.`;
+      }
+      for (const item of guide.qa) {
+        if (item.keys.some(k => ql.includes(k))) return item.ans;
+      }
+      return guide.summary + ' ' + guide.fallback;
+    }
+
+    function renderLeafySvg(pointing, talking) {
+      const leftArm = pointing === 'ngo' ? 'M70,116 Q38,104 20,94' : pointing === 'manure' ? 'M70,116 Q42,126 24,140' : 'M70,116 Q46,126 42,144';
+      const rightArm = pointing === 'recycle' ? 'M150,116 Q184,104 202,94' : pointing === 'manure' ? 'M150,116 Q178,128 194,142' : 'M150,116 Q174,126 178,144';
+      return `<div class="mascot-float ${talking ? 'mascot-talking' : ''}" style="width:92px;height:92px;flex-shrink:0">
+        <svg viewBox="0 0 220 200" style="width:100%;height:100%">
+          <ellipse cx="110" cy="186" rx="44" ry="8" fill="#15803D" opacity="0.14" />
+          <path d="M110,16 C148,36 164,84 156,126 C150,154 134,174 110,174 C86,174 70,154 64,126 C56,84 72,36 110,16 Z" fill="#22C55E" stroke="#14532D" stroke-width="3" />
+          <path d="M110,18 C110,70 110,124 110,174" stroke="#166534" stroke-width="2.5" opacity="0.45" />
+          <path d="${leftArm}" fill="none" stroke="#15803D" stroke-width="8" stroke-linecap="round" />
+          <path d="${rightArm}" fill="none" stroke="#15803D" stroke-width="8" stroke-linecap="round" />
+          <circle cx="94" cy="78" r="8" fill="#FFF" stroke="#14532D" stroke-width="2.2" />
+          <circle cx="126" cy="78" r="8" fill="#FFF" stroke="#14532D" stroke-width="2.2" />
+          <circle cx="95" cy="78" r="4" fill="#0F172A" />
+          <circle cx="127" cy="78" r="4" fill="#0F172A" />
+          <g class="mascot-jaw">
+            ${talking ? '<path d="M98,96 Q110,112 122,96 Z" fill="#7F1D1D" stroke="#14532D" stroke-width="2" />' : '<path d="M96,95 Q110,107 124,95" fill="none" stroke="#14532D" stroke-width="3.2" stroke-linecap="round" />'}
+          </g>
+        </svg>
+      </div>`;
+    }
+
+    const PAGE_HELP = {
+      auth: {
+        en: 'Welcome to WasteFlow. Sign in or create an account to start. Choose your role, then log in to manage waste pickups.',
+        te: 'వేస్ట్‌ఫ్లోకి స్వాగతం. ప్రారంభించడానికి సైన్ ఇన్ చేయండి లేదా కొత్త ఖాతా సృష్టించండి. మీ పాత్రను ఎంచుకుని లాగిన్ అవ్వండి.',
+        hi: 'वेस्टफ्लो में आपका स्वागत है। शुरू करने के लिए साइन इन करें या नया खाता बनाएं। अपनी भूमिका चुनें और लॉगिन करें।'
+      },
+      dashboard: {
+        en: 'This is your home screen. Pick a sector: rural, urban, or industrial. Use the bottom bar to see your requests, guides, and privacy settings.',
+        te: 'ఇది మీ హోమ్ స్క్రీన్. గ్రామీణ, పట్టణ లేదా పారిశ్రామిక విభాగాన్ని ఎంచుకోండి. అభ్యర్థనలు, గైడ్లు, గోప్యత కోసం కింద ఉన్న బార్ వాడండి.',
+        hi: 'यह आपकी होम स्क्रीन है। ग्रामीण, शहरी या औद्योगिक क्षेत्र चुनें। अनुरोध, गाइड और गोपनीयता के लिए नीचे का बार इस्तेमाल करें।'
+      },
+      rural: {
+        en: 'Here you can send your crop residue to a nearby NGO. Enter the tonnes, pick a verified NGO, and send the pickup request.',
+        te: 'ఇక్కడ మీ పంట వ్యర్థాలను దగ్గరలోని ఎన్జీఓకు పంపవచ్చు. టన్నులు నమోదు చేసి, ధృవీకరించిన ఎన్జీఓను ఎంచుకుని, పికప్ అభ్యర్థన పంపండి.',
+        hi: 'यहां आप फसल अवशेष पास के एनजीओ को भेज सकते हैं। टन दर्ज करें, सत्यापित एनजीओ चुनें और पिकअप अनुरोध भेजें।'
+      },
+      urban_ewaste: {
+        en: 'Here you can give away your old electronics. Add the item, then choose a certified recycler to request a pickup.',
+        te: 'ఇక్కడ మీ పాత ఎలక్ట్రానిక్ వస్తువులను ఇవ్వవచ్చు. వస్తువును చేర్చి, ధృవీకరించిన రీసైక్లర్‌ను ఎంచుకుని పికప్ కోరండి.',
+        hi: 'यहां आप अपना पुराना इलेक्ट्रॉनिक सामान दे सकते हैं। सामान जोड़ें और प्रमाणित रीसाइक्लर चुनकर पिकअप मांगें।'
+      },
+      urban_concrete: {
+        en: 'Here builders can send construction and demolition waste to a contractor. Enter the quantity and choose a provider.',
+        te: 'ఇక్కడ బిల్డర్లు నిర్మాణ వ్యర్థాలను కాంట్రాక్టర్‌కు పంపవచ్చు. పరిమాణం నమోదు చేసి ప్రొవైడర్‌ను ఎంచుకోండి.',
+        hi: 'यहां बिल्डर निर्माण का मलबा ठेकेदार को भेज सकते हैं। मात्रा दर्ज करें और प्रदाता चुनें।'
+      },
+      urban_medical: {
+        en: 'Here hospitals can request safe disposal of biomedical waste. Enter the details and choose an approved provider.',
+        te: 'ఇక్కడ ఆసుపత్రులు వైద్య వ్యర్థాల సురక్షిత తొలగింపును కోరవచ్చు. వివరాలు నమోదు చేసి ఆమోదించిన ప్రొవైడర్‌ను ఎంచుకోండి.',
+        hi: 'यहां अस्पताल जैव-चिकित्सा कचरे के सुरक्षित निपटान का अनुरोध कर सकते हैं। विवरण दर्ज करें और अनुमोदित प्रदाता चुनें।'
+      },
+      industrial: {
+        en: 'Here factories can send industrial waste to an effluent treatment plant. Pick the waste type, enter the tonnes, and choose a plant.',
+        te: 'ఇక్కడ పరిశ్రమలు వ్యర్థాలను శుద్ధి కేంద్రానికి పంపవచ్చు. వ్యర్థ రకం, టన్నులు నమోదు చేసి ప్లాంట్‌ను ఎంచుకోండి.',
+        hi: 'यहां फैक्ट्रियां औद्योगिक कचरा उपचार संयंत्र को भेज सकती हैं। कचरे का प्रकार चुनें, टन दर्ज करें और संयंत्र चुनें।'
+      },
+      requests: {
+        en: 'This page tracks all your pickup requests. Filter by sector, open a request to chat, see its status, and view bills.',
+        te: 'ఈ పేజీలో మీ అన్ని పికప్ అభ్యర్థనలను ట్రాక్ చేయవచ్చు. విభాగం వారీగా ఫిల్టర్ చేసి, స్థితి చూడండి, చాట్ చేయండి, బిల్లులు చూడండి.',
+        hi: 'यह पेज आपके सभी पिकअप अनुरोध ट्रैक करता है। क्षेत्र के अनुसार फ़िल्टर करें, स्थिति देखें, चैट करें और बिल देखें।'
+      },
+      ai_guide: {
+        en: 'This is the guide page. Pick a topic, tap Listen to hear the full guide, or ask the advisor a question by typing or using the microphone.',
+        te: 'ఇది గైడ్ పేజీ. ఒక అంశాన్ని ఎంచుకుని, పూర్తి గైడ్ వినడానికి లిసన్ నొక్కండి, లేదా టైప్ చేసి లేదా మైక్ ద్వారా ప్రశ్న అడగండి.',
+        hi: 'यह गाइड पेज है। एक विषय चुनें, पूरी गाइड सुनने के लिए सुनें दबाएं, या टाइप करके या माइक से सवाल पूछें।'
+      },
+      privacy: {
+        en: 'This is privacy and settings. Turn features on or off, such as offline AI, large text, and biometric lock. You can also export or erase your data.',
+        te: 'ఇది గోప్యత మరియు సెట్టింగ్స్ పేజీ. ఆఫ్‌లైన్ ఏఐ, పెద్ద అక్షరాలు, బయోమెట్రిక్ లాక్ వంటి ఫీచర్లను ఆన్ లేదా ఆఫ్ చేయండి. డేటాను ఎగుమతి చేయవచ్చు లేదా తొలగించవచ్చు.',
+        hi: 'यह गोपनीयता और सेटिंग्स पेज है। ऑफ़लाइन एआई, बड़े अक्षर और बायोमेट्रिक लॉक जैसी सुविधाएं चालू या बंद करें। डेटा निर्यात या मिटा सकते हैं।'
+      }
+    };
+    PAGE_HELP.crop_residue = PAGE_HELP.rural;
+    PAGE_HELP.ngo_network = {
+      en: 'This is the NGO network. Search NGOs by name or district, and send them a pickup request for your crop residue.',
+      te: 'ఇది ఎన్జీఓ నెట్‌వర్క్. పేరు లేదా జిల్లా ద్వారా ఎన్జీఓలను వెతికి, మీ పంట వ్యర్థాల పికప్ అభ్యర్థన పంపండి.',
+      hi: 'यह एनजीओ नेटवर्क है। नाम या जिले से एनजीओ खोजें और फसल अवशेष के लिए पिकअप अनुरोध भेजें।'
+    };
+
+    const LEAFY_HELLO = {
+      en: 'Hello, I am Leafy! Tap me to chat.',
+      te: 'నమస్కారం, నేను లీఫీ! చాట్ కోసం నన్ను నొక్కండి.',
+      hi: 'नमस्ते, मैं लीफ़ी हूँ! चैट के लिए मुझे दबाएं।'
+    };
+    const LEAFY_SPOKEN_HELLO = {
+      en: 'Hello, I am Leafy. I am your AI assistant. Ask me what you want.',
+      te: 'నమస్కారం, నేను లీఫీ. నేను మీ ఏఐ అసిస్టెంట్‌ని. మీకు ఏమి కావాలో అడగండి.',
+      hi: 'नमस्ते, मैं लीफ़ी हूँ। मैं आपका एआई असिस्टेंट हूँ। आपको जो चाहिए, मुझसे पूछें।'
+    };
+
+    function chatModeForView() {
+      const v = db.view;
+      if (v === 'urban_ewaste') return 'ewaste';
+      if (['rural', 'crop_residue', 'ngo_network'].includes(v)) return 'recycle';
+      if (v === 'ai_guide') return ui.guideMode;
+      if (['urban_concrete', 'urban_medical', 'industrial'].includes(v)) return 'household';
+      return 'manure';
+    }
+
+    function renderLeafyWidget() {
+      if (!db.currentUser || db.view === 'auth') return '';
+      if (ui.leafyHidden && !ui.chatOpen) return '';
+      const lang = db.language;
+      const samples = aiSamples();
+      const panel = ui.chatOpen ? `
+        <div class="leafy-panel" role="dialog" aria-label="Leafy AI chat">
+          <div class="row-between leafy-panel-head">
+            <strong>🌿 Leafy · AI Assistant</strong>
+            <div class="row" style="gap:6px">
+              <button type="button" class="btn btn-outline" style="min-height:28px;padding:0 8px" title="Hear about this page" onclick="WF.leafyIntro(true)">${ui.isSpeaking ? '🔇' : '🔊'}</button>
+              <button type="button" class="btn btn-outline" style="min-height:28px;padding:0 8px" aria-label="Close chat" onclick="WF.closeChat()">✕</button>
+            </div>
+          </div>
+          <div class="tabs" style="align-self:flex-start">
+            <button class="tab-btn ${ui.voiceLang === 'te' ? 'active' : ''}" onclick="WF.setField('voiceLang','te')">తెలుగు</button>
+            <button class="tab-btn ${ui.voiceLang === 'en' ? 'active' : ''}" onclick="WF.setField('voiceLang','en')">EN</button>
+            <button class="tab-btn ${ui.voiceLang === 'hi' ? 'active' : ''}" onclick="WF.setField('voiceLang','hi')">हिंदी</button>
+          </div>
+          ${ui.feedback ? `<div class="alert alert-amber text-xs">${esc(ui.feedback)}</div>` : ''}
+          ${ui.isListening ? `<div class="alert alert-emerald row text-sm"><span class="dot pulse"></span><span id="voice-interim">${esc(ui.interimTranscript || 'Listening... speak now')}</span></div>` : ''}
+          <div class="leafy-messages stack-sm" id="leafy-scroll">
+            ${ui.chatMessages.length ? ui.chatMessages.map((m, idx) => `
+              <div class="${m.role === 'user' ? 'chat-user' : 'chat-ai'}">
+                <div class="row-between text-xs subtle" style="margin-bottom:4px">
+                  <strong>${m.role === 'user' ? 'You' : 'Leafy'}</strong>
+                  ${m.role === 'ai' ? `<button type="button" class="btn btn-outline" style="min-height:24px;padding:0 8px;font-size:.75rem" onclick="WF.speakChatMsg(${idx})">🔊</button>` : ''}
+                </div>
+                <div class="text-sm" style="white-space:pre-line">${esc(m.text)}</div>
+              </div>
+            `).join('') + (ui.aiThinking ? '<div class="chat-ai text-sm subtle">Thinking...</div>' : '') : `
+              <div class="chat-ai text-sm">${esc(LEAFY_SPOKEN_HELLO[lang] || LEAFY_SPOKEN_HELLO.en)}</div>
+              <div class="row" style="flex-wrap:wrap">
+                ${samples.map((q, i) => `<button type="button" class="chip-btn" onclick="WF.askSample(${i})">${esc(q)}</button>`).join('')}
+              </div>
+            `}
+          </div>
+          <form class="row" style="flex-wrap:nowrap" onsubmit="WF.submitAi(event)">
+            <input id="f-leafy-q" class="input" style="flex:1;min-width:0" value="${esc(ui.aiQuestion)}" oninput="WF.setDraft('aiQuestion', this.value)" placeholder="${esc(t('askPlaceholder'))}" />
+            <button type="button" class="btn ${ui.isListening ? 'btn-danger' : 'btn-outline'}" aria-label="Voice question" onclick="WF.askByVoice()">🎤</button>
+            <button type="submit" class="btn btn-primary" ${ui.aiThinking ? 'disabled' : ''}>➤</button>
+          </form>
+        </div>
+      ` : `
+        <div class="leafy-bubble">
+          <button type="button" class="leafy-close" aria-label="Hide Leafy" onclick="WF.hideLeafy()">✕</button>
+          <span>${esc(LEAFY_HELLO[lang] || LEAFY_HELLO.en)}</span>
+        </div>
+      `;
+      return `
+        <div class="leafy-widget">
+          ${panel}
+          <button type="button" class="leafy-btn" aria-label="Open chat with Leafy" onclick="WF.toggleChat()">
+            ${renderLeafySvg('none', ui.isSpeaking)}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderTopNav() {
+      const u = db.currentUser;
+      const unread = db.notifications.filter(n => !n.read).length;
+      const activeReqs = db.requests.filter(r => r.status !== 'completed' && r.status !== 'declined').length;
+      const v = db.view;
+      const isSector = ['dashboard','rural','crop_residue','ngo_network','urban_ewaste','urban_concrete','urban_medical','industrial'].includes(v);
+
+      return `
+        <header class="top-header-wrap">
+          <div class="glass-bar">
+            <div class="top-bar-inner">
+              <div class="row">
+                <button type="button" class="brand-btn" onclick="WF.nav('${u ? 'dashboard' : 'auth'}')">
+                  <span class="brand-icon">🌿</span>
+                  <span>${esc(t('brand'))}</span>
+                </button>
+                <span class="sync-pill">
+                  <span class="dot ${ui.isOnline ? '' : 'offline'}"></span>
+                  <span>${ui.isOnline ? 'Local + Tab Sync' : 'Offline Mode'}</span>
+                </span>
+              </div>
+
+              ${u ? `
+                <nav class="desktop-nav">
+                  <button class="nav-btn ${isSector ? 'active' : ''}" onclick="WF.nav('dashboard')">${esc(t('navSectors'))}</button>
+                  <button class="nav-btn ${v === 'requests' ? 'active' : ''}" onclick="WF.nav('requests')">${esc(t('navRequests'))}${activeReqs ? ` (${activeReqs})` : ''}</button>
+                  <button class="nav-btn ${v === 'ai_guide' ? 'active' : ''}" onclick="WF.nav('ai_guide')">${esc(t('navGuides'))}</button>
+                  <button class="nav-btn ${v === 'privacy' ? 'active' : ''}" onclick="WF.nav('privacy')">${esc(t('navPrivacy'))}</button>
+                </nav>
+              ` : ''}
+
+              <div class="util-group">
+                <select id="f-lang-select" class="pill-control" aria-label="Language" onchange="WF.setLang(this.value)">
+                  <option value="en" ${db.language === 'en' ? 'selected' : ''}>EN</option>
+                  <option value="te" ${db.language === 'te' ? 'selected' : ''}>తెలుగు</option>
+                  <option value="hi" ${db.language === 'hi' ? 'selected' : ''}>हिंदी</option>
+                </select>
+                <button type="button" class="pill-control ai-icon-btn ${ui.isSpeaking ? 'speaking' : ''}" onclick="WF.pageHelp()" aria-label="AI voice help" title="AI voice help">${ui.isSpeaking ? '🔇' : '✨'} AI</button>
+                ${u ? `
+                  <button type="button" class="pill-control" onclick="WF.signOut()">${esc(t('signOut'))}</button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        </header>
+        ${u ? `
+          <nav class="bottom-nav" aria-label="Bottom Navigation">
+            <button class="bottom-btn ${isSector ? 'active' : ''}" title="${esc(t('navSectors'))}" onclick="WF.nav('dashboard')">▦</button>
+            <button class="bottom-btn ${v === 'requests' ? 'active' : ''}" title="${esc(t('navRequests'))}" onclick="WF.nav('requests')">
+              📋${activeReqs ? `<span class="badge-count">${activeReqs}</span>` : ''}
+            </button>
+            <button class="bottom-btn ${v === 'ai_guide' ? 'active' : ''}" title="${esc(t('navGuides'))}" onclick="WF.nav('ai_guide')">📖</button>
+            <button class="bottom-btn ${v === 'privacy' ? 'active' : ''}" title="${esc(t('navPrivacy'))}" onclick="WF.nav('privacy')">🛡️</button>
+          </nav>
+        ` : ''}
+      `;
+    }
+
+    function renderAuth() {
+      const hasBio = db.users.some(u => u.hasBiometric);
+      return `
+        <div class="container-narrow" style="padding-top:36px">
+          <div class="grid grid-12" style="align-items:center">
+            <div class="col-5 stack-sm">
+              <h1 class="title-xl">${esc(t('brand'))}</h1>
+              <p class="muted">${esc(t('ruralTitle'))} · ${esc(t('urbanTitle'))} · ${esc(t('industrialTitle'))}</p>
+              <p class="text-xs subtle">Static Single-File Edition · Local Persistence · Offline AI Guides · Privacy Shield</p>
+            </div>
+            <div class="col-7 card stack">
+              <div class="tabs" style="width:100%;display:grid;grid-template-columns:1fr 1fr">
+                <button class="tab-btn ${ui.authTab === 'signup' ? 'active' : ''}" onclick="WF.setAuthTab('signup')">${esc(t('signUp'))}</button>
+                <button class="tab-btn ${ui.authTab === 'signin' ? 'active' : ''}" onclick="WF.setAuthTab('signin')">${esc(t('signIn'))}</button>
+              </div>
+              <form onsubmit="WF.submitAuth(event)" class="stack-sm">
+                <div>
+                  <label class="field-label">${esc(t('fullName'))}</label>
+                  <input id="a-name" class="input" required placeholder="e.g., Ramesh Kumar" />
+                </div>
+                ${ui.authTab === 'signup' ? `
+                  <div class="grid grid-2">
+                    <div><label class="field-label">${esc(t('phone'))}</label><input id="a-phone" class="input" required placeholder="+91 98480 00000" /></div>
+                    <div><label class="field-label">${esc(t('village'))}</label><input id="a-village" class="input" required placeholder="Khammam, Telangana" /></div>
+                  </div>
+                ` : ''}
+                <div>
+                  <label class="field-label">${esc(t('password'))}</label>
+                  <input id="a-pass" type="password" class="input" required minlength="6" placeholder="Minimum 6 characters" />
+                </div>
+                ${ui.authTab === 'signup' ? `
+                  <div><label class="field-label">${esc(t('confirmPassword'))}</label><input id="a-pass2" type="password" class="input" required placeholder="Re-enter password" /></div>
+                ` : ''}
+                ${ui.authError ? `<div class="alert alert-red">${esc(ui.authError)}</div>` : ''}
+                <button type="submit" class="btn btn-primary btn-full">${esc(ui.authTab === 'signup' ? t('signUp') : t('signIn'))} →</button>
+              </form>
+              <div class="stack-sm" style="border-top:1px solid var(--border);padding-top:14px">
+                ${hasBio ? `<button type="button" class="btn btn-soft-emerald btn-full" onclick="WF.biometricLogin()">🔏 ${esc(t('biometricSignIn'))}</button>` : ''}
+                <button type="button" class="btn btn-outline btn-full" onclick="WF.quickDemo()">⚡ ${esc(t('quickDemo'))}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const u = db.currentUser;
+      const activeReqs = db.requests.filter(r => r.status !== 'completed' && r.status !== 'declined').length;
+      const partners = db.ngos.length + db.recyclers.length + db.concreteProviders.length + db.medicalProviders.length + db.industrialPlants.length;
+      return `
+        <div class="container stack">
+          <div class="row-between">
+            <div>
+              <p class="text-xs text-emerald" style="font-weight:700">${esc(u.name)} · ${esc(u.village)}</p>
+              <h1 class="title-xl">${esc(t('chooseSector'))}</h1>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-box"><div class="text-xs subtle">Requests</div><div class="kpi-val tabular-nums">${activeReqs}</div></div>
+              <div class="kpi-box"><div class="text-xs subtle">Partners</div><div class="kpi-val tabular-nums">${partners}</div></div>
+              <div class="kpi-box"><div class="text-xs subtle">Mode</div><div class="kpi-val text-emerald" style="font-size:.92rem;padding-top:3px">${ui.isOnline ? 'Static Live' : 'Offline'}</div></div>
+            </div>
+          </div>
+
+          <div class="grid grid-3">
+            <button type="button" class="card card-interactive stack" onclick="WF.nav('rural')">
+              <div>
+                <div class="icon-box icon-emerald">🌾</div>
+                <h2 class="title-lg" style="margin-top:14px">${esc(t('ruralTitle'))}</h2>
+                <p class="text-sm muted" style="margin-top:4px">${esc(t('ruralSub'))} · ${db.ngos.length} NGOs</p>
+              </div>
+              <span class="text-sm text-emerald" style="font-weight:700">Open →</span>
+            </button>
+
+            <div class="card stack-sm">
+              <div class="icon-box icon-sky">🏙️</div>
+              <h2 class="title-lg">${esc(t('urbanTitle'))}</h2>
+              <p class="text-sm muted">${esc(t('urbanSub'))}</p>
+              <div class="stack-sm" style="margin-top:10px">
+                <button class="btn btn-outline btn-full" style="justify-content:space-between" onclick="WF.nav('urban_ewaste')"><span>💻 E-Waste</span><span>→</span></button>
+                <button class="btn btn-outline btn-full" style="justify-content:space-between" onclick="WF.nav('urban_concrete')"><span>🏗️ Concrete</span><span>→</span></button>
+                <button class="btn btn-outline btn-full" style="justify-content:space-between" onclick="WF.nav('urban_medical')"><span>🏥 Medical</span><span>→</span></button>
+              </div>
+            </div>
+
+            <button type="button" class="card card-interactive stack" onclick="WF.nav('industrial')">
+              <div>
+                <div class="icon-box icon-amber">🏭</div>
+                <h2 class="title-lg" style="margin-top:14px">${esc(t('industrialTitle'))}</h2>
+                <p class="text-sm muted" style="margin-top:4px">${esc(t('industrialSub'))} · ${db.industrialPlants.length} ETPs</p>
+              </div>
+              <span class="text-sm text-amber" style="font-weight:700">Open →</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRural() {
+      const v = db.view;
+      if (v === 'rural') {
+        return `
+          <div class="container stack">
+            <button class="btn btn-outline" style="align-self:flex-start" onclick="WF.nav('dashboard')">← ${esc(t('back'))}</button>
+            <div><h1 class="title-xl">${esc(t('ruralHeading'))}</h1></div>
+            <div class="grid grid-2">
+              <button class="card card-interactive stack" onclick="WF.nav('crop_residue')">
+                <div class="icon-box icon-emerald">🌾</div>
+                <h2 class="title-lg">${esc(t('cropResidue'))}</h2>
+                <p class="text-sm muted">${esc(t('cropResidueDesc'))}</p>
+                <span class="text-sm text-emerald" style="font-weight:700">Explore 3 Zero-Burn Options →</span>
+              </button>
+              <button class="card card-interactive stack" onclick="WF.openGuide('household')">
+                <div class="icon-box icon-sky">🏠</div>
+                <h2 class="title-lg">${esc(t('household'))}</h2>
+                <p class="text-sm muted">${esc(t('householdDesc'))}</p>
+                <span class="text-sm text-sky" style="font-weight:700">Open Swachh Bharat Guide →</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (v === 'crop_residue') {
+        const speech = ui.pointing === 'ngo' ? t('mascotPointNGO') : ui.pointing === 'manure' ? t('mascotPointManure') : ui.pointing === 'recycle' ? t('mascotPointRecycle') : t('mascotGreeting');
+        return `
+          <div class="container stack">
+            <button class="btn btn-outline" style="align-self:flex-start" onclick="WF.nav('rural')">← ${esc(t('back'))}</button>
+            <div class="card row" style="gap:16px">
+              ${renderLeafySvg(ui.pointing, ui.isSpeaking)}
+              <div class="alert alert-emerald" style="flex:1"><strong>Leafy:</strong> ${esc(speech)}</div>
+            </div>
+            <div class="grid grid-3">
+              <button class="card card-interactive stack" onmouseenter="WF.setPoint('ngo')" onmouseleave="WF.setPoint('none')" onclick="WF.nav('ngo_network')">
+                <div class="icon-box icon-emerald">🤝</div>
+                <h2 class="title-md">${esc(t('ngoOption'))}</h2>
+                <p class="text-sm muted">${esc(t('ngoOptionDesc'))}</p>
+                <span class="text-sm text-emerald" style="font-weight:700">Connect to NGOs →</span>
+              </button>
+              <button class="card card-interactive stack" onmouseenter="WF.setPoint('manure')" onmouseleave="WF.setPoint('none')" onclick="WF.openGuide('manure')">
+                <div class="icon-box icon-amber">🌱</div>
+                <h2 class="title-md">${esc(t('manureOption'))}</h2>
+                <p class="text-sm muted">${esc(t('manureOptionDesc'))}</p>
+                <span class="text-sm text-amber" style="font-weight:700">Open Compost Guide →</span>
+              </button>
+              <button class="card card-interactive stack" onmouseenter="WF.setPoint('recycle')" onmouseleave="WF.setPoint('none')" onclick="WF.openGuide('recycle')">
+                <div class="icon-box icon-sky">♻️</div>
+                <h2 class="title-md">${esc(t('recycleOption'))}</h2>
+                <p class="text-sm muted">${esc(t('recycleOptionDesc'))}</p>
+                <span class="text-sm text-sky" style="font-weight:700">Open Recycling Guide →</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      const q = ui.ngoSearch.trim().toLowerCase();
+      const ngos = db.ngos.filter(n => !q || (n.name + ' ' + n.district).toLowerCase().includes(q));
+      const selNgo = db.ngos.find(n => n.id === ui.selectedNgoId) || ngos[0] || null;
+      const addr = ui.ruralCrop.address || db.currentUser.village;
+      const cropRate = selNgo ? (selNgo.rates[ui.ruralCrop.cropType] || 1850) : 1850;
+      const estPayout = Math.round((parseFloat(ui.ruralCrop.tonnes) || 0) * cropRate);
+      const rReqs = db.requests.filter(r => r.sector === 'rural_ngo');
+
+      return `
+        <div class="container stack">
+          <div class="row-between">
+            <button class="btn btn-outline" onclick="WF.nav('crop_residue')">← ${esc(t('back'))}</button>
+            <div class="tabs">
+              <button class="tab-btn ${ui.ruralTab === 'farmer' ? 'active' : ''}" onclick="WF.setRuralTab('farmer')">${esc(t('farmerRole'))}</button>
+              <button class="tab-btn ${ui.ruralTab === 'partner' ? 'active' : ''}" onclick="WF.setRuralTab('partner')">${esc(t('ngoRole'))}</button>
+            </div>
+          </div>
+
+          ${ui.feedback ? `<div class="alert alert-emerald">${esc(ui.feedback)}</div>` : ''}
+
+          ${ui.ruralTab === 'farmer' ? `
+            <div class="grid grid-12">
+              <div class="col-5 card stack-sm">
+                <h2 class="title-md">${esc(db.currentUser.name)} · Crop Payout Calculator</h2>
+                <div class="grid grid-2">
+                  <div>
+                    <label class="field-label">Crop Type</label>
+                    <select id="f-rc-crop" class="select" onchange="WF.updateRuralCrop('cropType', this.value)">
+                      ${['paddy','wheat','cotton','maize','sugarcane'].map(c => `<option value="${c}" ${ui.ruralCrop.cropType === c ? 'selected' : ''}>${c.toUpperCase()}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">Tonnes</label>
+                    <input id="f-rc-tonnes" type="number" step="0.5" min="0.5" class="input tabular-nums" value="${esc(ui.ruralCrop.tonnes)}" oninput="WF.updateRuralCrop('tonnes', this.value)" />
+                  </div>
+                  <div>
+                    <label class="field-label">Acres</label>
+                    <input id="f-rc-acres" type="number" step="0.5" min="0.5" class="input tabular-nums" value="${esc(ui.ruralCrop.acres)}" oninput="WF.updateRuralCrop('acres', this.value)" />
+                  </div>
+                  <div>
+                    <label class="field-label">Field Address</label>
+                    <input id="f-rc-addr" class="input" value="${esc(addr)}" oninput="WF.updateRuralCrop('address', this.value)" />
+                  </div>
+                </div>
+                ${selNgo ? `
+                  <div class="alert alert-emerald">
+                    <div class="text-xs">Selected: <strong>${esc(selNgo.name)}</strong></div>
+                    <div class="title-lg tabular-nums">Est. Payout: ${inr(estPayout)}</div>
+                    <div class="text-xs">${inr(cropRate)} / tonne · Free field pickup</div>
+                  </div>
+                  <div class="row">
+                    <input id="f-r-note" class="input" style="flex:1" value="${esc(ui.ruralNote)}" oninput="WF.setField('ruralNote', this.value)" placeholder="Pickup date or gate note..." />
+                    <button type="button" class="btn btn-outline" onclick="WF.dictate('ruralNote')">🎤</button>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-full" onclick="WF.createRuralReq('${esc(selNgo.id)}')">Send Pickup Request →</button>
+                ` : ''}
+              </div>
+
+              <div class="col-7 stack-sm">
+                <input id="f-ngo-search" class="input" type="search" value="${esc(ui.ngoSearch)}" oninput="WF.setField('ngoSearch', this.value)" placeholder="Search NGOs by name or district..." />
+                ${ngos.map(n => {
+                  const r = n.rates[ui.ruralCrop.cropType] || 1850;
+                  const p = Math.round((parseFloat(ui.ruralCrop.tonnes) || 0) * r);
+                  const active = selNgo && selNgo.id === n.id;
+                  return `
+                    <button type="button" class="card card-interactive ${active ? 'card-selected-emerald' : ''}" onclick="WF.selectNgo('${esc(n.id)}')">
+                      <div class="row-between">
+                        <div>
+                          <div class="text-xs subtle">${esc(n.regId)} · ${esc(n.district)} · ★ ${esc(n.rating)}</div>
+                          <div class="title-md">${esc(n.name)}</div>
+                          <div class="text-sm muted">${esc(n.tagline)}</div>
+                        </div>
+                        <div style="text-align:right">
+                          <div class="text-xs subtle">Est. Payout</div>
+                          <div class="title-lg text-emerald tabular-nums">${inr(p)}</div>
+                          <div class="text-xs subtle tabular-nums">${inr(r)}/t</div>
+                        </div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="grid grid-12">
+              <form class="col-5 card stack-sm" onsubmit="WF.registerNgo(event)">
+                <h2 class="title-md">Register Live NGO Partner</h2>
+                <input id="rn-name" class="input" required placeholder="NGO Name" />
+                <div class="grid grid-2">
+                  <input id="rn-reg" class="input" required placeholder="Reg ID" />
+                  <input id="rn-dist" class="input" required placeholder="District & State" />
+                </div>
+                <div class="grid grid-2">
+                  <input id="rn-phone" class="input" required placeholder="Phone" />
+                  <input id="rn-rate" type="number" class="input tabular-nums" value="2050" placeholder="Paddy ₹/t" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Publish NGO Listing</button>
+              </form>
+              <div class="col-7 stack-sm">
+                <h2 class="title-md">Incoming Rural Requests (${rReqs.length})</h2>
+                ${rReqs.length ? rReqs.map(r => `
+                  <div class="card stack-sm">
+                    <div class="row-between"><span class="text-xs subtle">${esc(r.id)} · ${esc(r.userName)}</span><strong class="text-xs text-emerald">${esc(r.status.toUpperCase())}</strong></div>
+                    <div class="title-md">${esc(r.summary)}</div>
+                    <div class="row">
+                      ${r.status === 'pending' ? `<button class="btn btn-primary" onclick="WF.patchReq('${esc(r.id)}','replied','Pickup approved. Please confirm.')">Approve & Reply</button>` : ''}
+                      ${(r.status === 'replied' || r.status === 'confirmed') ? `<button class="btn btn-outline" onclick="WF.dispatchVehicle('${esc(r.id)}','Baler + Tractor')">🚚 Dispatch Tractor</button>` : ''}
+                      ${r.status === 'vehicle' ? `<button class="btn btn-dark" onclick="WF.patchReq('${esc(r.id)}','completed','Collected & payout settled.')">Complete & Settle</button>` : ''}
+                    </div>
+                  </div>
+                `).join('') : '<div class="card text-sm muted">No rural requests yet.</div>'}
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderUrban() {
+      const v = db.view;
+      const sector = v === 'urban_ewaste' ? 'urban_ewaste' : v === 'urban_concrete' ? 'urban_concrete' : 'urban_medical';
+      const listRaw = v === 'urban_ewaste' ? db.recyclers : v === 'urban_concrete' ? db.concreteProviders : db.medicalProviders;
+      const q = ui.urbanSearch.trim().toLowerCase();
+      const list = listRaw.filter(p => !q || (p.name + ' ' + p.city + ' ' + p.accepts).toLowerCase().includes(q));
+      const sel = listRaw.find(p => p.id === ui.selectedUrbanId) || list[0] || null;
+      const reqs = db.requests.filter(r => r.sector === sector);
+      const addr = ui.urbanForm.address || db.currentUser.village;
+
+      return `
+        <div class="container stack">
+          <div class="row-between">
+            <button class="btn btn-outline" onclick="WF.nav('dashboard')">← ${esc(t('back'))}</button>
+            <div class="row">
+              <button class="btn ${v === 'urban_ewaste' ? 'btn-sky' : 'btn-outline'}" onclick="WF.nav('urban_ewaste')">💻 E-Waste</button>
+              <button class="btn ${v === 'urban_concrete' ? 'btn-sky' : 'btn-outline'}" onclick="WF.nav('urban_concrete')">🏗️ Concrete</button>
+              <button class="btn ${v === 'urban_medical' ? 'btn-sky' : 'btn-outline'}" onclick="WF.nav('urban_medical')">🏥 Medical</button>
+            </div>
+          </div>
+
+          <div class="row-between">
+            <h1 class="title-xl">${v === 'urban_ewaste' ? 'Urban E-Waste' : v === 'urban_concrete' ? 'Concrete Debris' : 'Medical Waste (PCPB)'}</h1>
+            <div class="row">
+              ${v === 'urban_ewaste' ? `<button class="btn btn-soft-emerald" onclick="WF.openGuide('ewaste')">📖 Household E-Waste Guide</button>` : ''}
+              <div class="tabs">
+                <button class="tab-btn ${ui.urbanTab === 'citizen' ? 'active' : ''}" onclick="WF.setField('urbanTab','citizen')">${v === 'urban_ewaste' ? esc(t('producerRole')) : v === 'urban_concrete' ? 'Site / Builder' : 'Hospital'}</button>
+                <button class="tab-btn ${ui.urbanTab === 'partner' ? 'active' : ''}" onclick="WF.setField('urbanTab','partner')">${v === 'urban_ewaste' ? esc(t('recyclerRole')) : v === 'urban_concrete' ? esc(t('contractorRole')) : esc(t('pcpbRole'))}</button>
+              </div>
+            </div>
+          </div>
+
+          ${ui.feedback ? `<div class="alert alert-emerald">${esc(ui.feedback)}</div>` : ''}
+
+          ${ui.urbanTab === 'citizen' ? `
+            <div class="grid grid-12">
+              <form class="col-5 card stack-sm" onsubmit="WF.createUrbanReq(event)">
+                <h2 class="title-md">Schedule Compliant Collection</h2>
+                ${v === 'urban_medical' ? `<div><label class="field-label">Hospital / Clinic</label><input id="f-u-hosp" class="input" value="${esc(ui.urbanForm.hospital)}" oninput="WF.updateUrban('hospital',this.value)" /></div>` : ''}
+                <div><label class="field-label">Materials / Items</label><input id="f-u-items" class="input" required value="${esc(ui.urbanForm.items)}" oninput="WF.updateUrban('items',this.value)" /></div>
+                <div class="grid grid-2">
+                  <div><label class="field-label">Weight (${v === 'urban_concrete' ? 'Tonnes' : 'kg'})</label><input id="f-u-weight" type="number" class="input tabular-nums" value="${esc(ui.urbanForm.weight)}" oninput="WF.updateUrban('weight',this.value)" /></div>
+                  <div>
+                    <label class="field-label">Location</label>
+                    <div class="row">
+                      <input id="f-u-addr" class="input" style="flex:1" value="${esc(addr)}" oninput="WF.updateUrban('address',this.value)" />
+                      ${v === 'urban_medical' ? `<button type="button" class="btn btn-outline" onclick="WF.captureGps()">📍</button>` : ''}
+                    </div>
+                  </div>
+                </div>
+                <textarea id="f-u-note" class="textarea" rows="3" oninput="WF.updateUrban('note',this.value)" placeholder="Additional note...">${esc(ui.urbanForm.note)}</textarea>
+                <button type="submit" class="btn btn-sky btn-full" ${sel ? '' : 'disabled'}>Send Request to ${esc(sel ? sel.name : 'Partner')}</button>
+              </form>
+
+              <div class="col-7 stack-sm">
+                <input id="f-u-search" class="input" type="search" value="${esc(ui.urbanSearch)}" oninput="WF.setField('urbanSearch', this.value)" placeholder="Search verified providers..." />
+                ${list.map(p => `
+                  <button type="button" class="card card-interactive ${sel && sel.id === p.id ? 'card-selected-sky' : ''}" onclick="WF.selectUrban('${esc(p.id)}')">
+                    <div class="text-xs subtle">${esc(p.city)} · ★ ${esc(p.rating)} ${p.regId ? '· ' + esc(p.regId) : ''} ${p.license ? '· ' + esc(p.license) : ''}</div>
+                    <div class="title-md" style="margin-top:4px">${esc(p.name)}</div>
+                    <div class="text-sm muted">Accepts: ${esc(p.accepts)}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="grid grid-12">
+              <form class="col-5 card stack-sm" onsubmit="WF.registerUrban(event)">
+                <h2 class="title-md">Register Urban Provider</h2>
+                <input id="up-name" class="input" required placeholder="Organization / Unit Name" />
+                <div class="grid grid-2">
+                  <input id="up-reg" class="input" placeholder="CPCB / PCPB Reg ID" />
+                  <input id="up-city" class="input" required placeholder="City / Zone" />
+                </div>
+                <input id="up-phone" class="input" required placeholder="Dispatch Phone" />
+                <input id="up-acc" class="input" placeholder="Accepted Materials" />
+                <button type="submit" class="btn btn-sky btn-full">Publish Listing</button>
+              </form>
+              <div class="col-7 stack-sm">
+                <h2 class="title-md">Incoming Requests (${reqs.length})</h2>
+                ${reqs.length ? reqs.map(r => `
+                  <div class="card stack-sm">
+                    <div class="row-between"><span class="text-xs subtle">${esc(r.id)} · ${esc(r.userName)}</span><strong class="text-xs text-sky">${esc(r.status.toUpperCase())}</strong></div>
+                    <div class="title-md">${esc(r.summary)}</div>
+                    <div class="row">
+                      ${r.status === 'pending' ? `<button class="btn btn-sky" onclick="WF.patchReq('${esc(r.id)}','replied','Approved for compliant pickup.')">Approve Request</button>` : ''}
+                      ${(r.status === 'replied' || r.status === 'confirmed') ? `<button class="btn btn-outline" onclick="WF.dispatchVehicle('${esc(r.id)}','Certified Collection Van')">🚚 Dispatch Vehicle</button>` : ''}
+                      ${r.status === 'vehicle' ? `<button class="btn btn-dark" onclick="WF.patchReq('${esc(r.id)}','completed','Handover & disposal manifest signed.')">Complete Handover</button>` : ''}
+                    </div>
+                  </div>
+                `).join('') : '<div class="card text-sm muted">No requests yet.</div>'}
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderIndustrial() {
+      const q = ui.indSearch.trim().toLowerCase();
+      const plants = db.industrialPlants.filter(p => !q || (p.name + ' ' + p.city + ' ' + p.what).toLowerCase().includes(q));
+      const selPlant = db.industrialPlants.find(p => p.id === ui.selectedPlantId) || plants[0] || null;
+      const waste = ALL_IND_TYPES.find(w => w.id === ui.indWasteId) || ALL_IND_TYPES[0];
+      const rate = selPlant && selPlant.rates[waste.id] ? selPlant.rates[waste.id] : waste.baseRate;
+      const sub = Math.round((parseFloat(ui.indTonnes) || 0) * rate);
+      const gst = Math.round(sub * 0.18);
+      const total = sub + gst;
+      const reqs = db.requests.filter(r => r.sector === 'industrial_etp');
+
+      return `
+        <div class="container stack">
+          <div class="row-between">
+            <button class="btn btn-outline" onclick="WF.nav('dashboard')">← ${esc(t('back'))}</button>
+            <div class="tabs">
+              <button class="tab-btn ${ui.indTab === 'industry' ? 'active' : ''}" onclick="WF.setField('indTab','industry')">${esc(t('disposeIndustrial'))}</button>
+              <button class="tab-btn ${ui.indTab === 'etp' ? 'active' : ''}" onclick="WF.setField('indTab','etp')">${esc(t('etpRole'))}</button>
+            </div>
+          </div>
+
+          <h1 class="title-xl">Industrial Hazardous Waste & ETP Billing</h1>
+          ${ui.feedback ? `<div class="alert alert-emerald">${esc(ui.feedback)}</div>` : ''}
+
+          ${ui.indTab === 'industry' ? `
+            <div class="grid grid-12">
+              <form class="col-5 card stack-sm" onsubmit="WF.createIndReq(event)">
+                <div>
+                  <label class="field-label">Hazardous Waste Stream</label>
+                  <select id="f-ind-waste" class="select" onchange="WF.setField('indWasteId', this.value)">
+                    ${INDUSTRIAL_GROUPS.map(g => `<optgroup label="${esc(g.sector)}">${g.items.map(i => `<option value="${i.id}" ${ui.indWasteId === i.id ? 'selected' : ''}>${esc(i.name)} (${i.hazards.join(', ')})</option>`).join('')}</optgroup>`).join('')}
+                  </select>
+                </div>
+                <div class="grid grid-2">
+                  <div><label class="field-label">Tonnes</label><input id="f-ind-ton" type="number" step="0.5" min="0.5" class="input tabular-nums" value="${esc(ui.indTonnes)}" oninput="WF.setField('indTonnes', this.value)" /></div>
+                  <div><label class="field-label">Site Address</label><input id="f-ind-addr" class="input" value="${esc(ui.indAddress || db.currentUser.village)}" oninput="WF.setField('indAddress', this.value)" /></div>
+                </div>
+                <div class="alert alert-amber">
+                  <div class="text-xs">Estimated Bill · ${esc(selPlant ? selPlant.name : 'ETP')}</div>
+                  <div class="title-lg tabular-nums">Total: ${inr(total)}</div>
+                  <div class="text-xs tabular-nums">Subtotal ${inr(sub)} (${inr(rate)}/t) + 18% GST ${inr(gst)}</div>
+                </div>
+                <input id="f-ind-note" class="input" value="${esc(ui.indNote)}" oninput="WF.setField('indNote', this.value)" placeholder="Drum count / containment note..." />
+                <button type="submit" class="btn btn-amber btn-full" ${selPlant ? '' : 'disabled'}>Send Treatment Request</button>
+              </form>
+
+              <div class="col-7 stack-sm">
+                <input id="f-ind-search" class="input" type="search" value="${esc(ui.indSearch)}" oninput="WF.setField('indSearch', this.value)" placeholder="Search ETP plants by name or city..." />
+                ${plants.map(p => {
+                  const pr = p.rates[waste.id] || waste.baseRate;
+                  const ps = Math.round((parseFloat(ui.indTonnes) || 0) * pr);
+                  const pt = ps + Math.round(ps * 0.18);
+                  return `
+                    <button type="button" class="card card-interactive ${selPlant && selPlant.id === p.id ? 'card-selected-amber' : ''}" onclick="WF.selectPlant('${esc(p.id)}')">
+                      <div class="row-between">
+                        <div>
+                          <div class="text-xs subtle">${esc(p.city)} · Manager: ${esc(p.manager)} · ★ ${esc(p.rating)}</div>
+                          <div class="title-md">${esc(p.name)}</div>
+                          <div class="text-sm muted">${esc(p.what)}</div>
+                        </div>
+                        <div style="text-align:right">
+                          <div class="text-xs subtle">Est. w/ GST</div>
+                          <div class="title-lg text-amber tabular-nums">${inr(pt)}</div>
+                          <div class="text-xs subtle tabular-nums">${inr(pr)}/t</div>
+                        </div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="grid grid-12">
+              <form class="col-5 card stack-sm" onsubmit="WF.registerPlant(event)">
+                <h2 class="title-md">Register ETP Treatment Plant</h2>
+                <input id="ep-name" class="input" required placeholder="Plant Name" />
+                <div class="grid grid-2">
+                  <input id="ep-city" class="input" required placeholder="City" />
+                  <input id="ep-mgr" class="input" required placeholder="Manager Name" />
+                </div>
+                <input id="ep-phone" class="input" required placeholder="Phone" />
+                <input id="ep-what" class="input" placeholder="Capabilities" />
+                <button type="submit" class="btn btn-amber btn-full">Publish ETP Listing</button>
+              </form>
+              <div class="col-7 stack-sm">
+                <h2 class="title-md">Incoming Hazardous Requests (${reqs.length})</h2>
+                ${reqs.length ? reqs.map(r => `
+                  <div class="card stack-sm">
+                    <div class="row-between"><span class="text-xs subtle">${esc(r.id)} · ${esc(r.userName)}</span><strong class="text-xs text-amber">${esc(r.status.toUpperCase())}</strong></div>
+                    <div class="title-md">${esc(r.summary)}</div>
+                    <div class="row">
+                      ${r.status === 'pending' ? `<button class="btn btn-amber" onclick="WF.patchReq('${esc(r.id)}','replied','Manifest verified.')">Accept Manifest</button>` : ''}
+                      ${!r.bill && (r.status === 'pending' || r.status === 'replied' || r.status === 'confirmed') ? `<button class="btn btn-outline" onclick="WF.issueGstBill('${esc(r.id)}')">🧾 Issue 18% GST Bill</button>` : ''}
+                      ${r.status === 'paid' ? `<button class="btn btn-dark" onclick="WF.patchReq('${esc(r.id)}','completed','Treatment completed & manifest closed.')">Mark Completed</button>` : ''}
+                    </div>
+                  </div>
+                `).join('') : '<div class="card text-sm muted">No industrial requests yet.</div>'}
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function scrollChatToEnd() {
+      ['chat-scroll', 'leafy-scroll'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.scrollTop = el.scrollHeight;
+      });
+    }
+
+    function aiSamples() {
+      return ui.voiceLang === 'te'
+        ? ['వరి గడ్డితో కంపోస్ట్ ఎరువు ఎలా చేయాలి?', '1 ఎకరానికి ఎంత పేడ కలపాలి?', 'ఎంత సమయం పడుతుంది?']
+        : ui.voiceLang === 'hi'
+        ? ['कम्पोस्ट खाद बनाने में कितना समय लगता है?', '5 एकड़ अवशेष के लिए कितना गोबर चाहिए?']
+        : ['How many weeks does compost take?', 'I have 3 acres of paddy straw', 'What carbon-to-nitrogen ratio?'];
+    }
+
+    function renderAiGuide() {
+      const g = AI_GUIDES[ui.guideMode][db.language] || AI_GUIDES[ui.guideMode].en;
+      const modes = [
+        { id: 'manure', label: 'Compost Manure' },
+        { id: 'recycle', label: 'Crop Recycling' },
+        { id: 'household', label: 'Rural Household' },
+        { id: 'ewaste', label: 'Household E-Waste' }
+      ];
+      const samples = aiSamples();
+
+      return `
+        <div class="container-narrow stack">
+          <div class="row-between">
+            <button class="btn btn-outline" onclick="WF.nav('dashboard')">← ${esc(t('back'))}</button>
+            <div class="row">
+              ${modes.map(m => `<button class="btn ${ui.guideMode === m.id ? 'btn-primary' : 'btn-outline'}" onclick="WF.setGuideMode('${m.id}')">${esc(m.label)}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <div class="row" style="flex:1">
+                ${renderLeafySvg(ui.guideMode === 'manure' ? 'manure' : ui.guideMode === 'recycle' ? 'recycle' : 'none', ui.isSpeaking)}
+                <div class="alert alert-emerald" style="flex:1"><strong>Leafy:</strong> ${esc(g.summary)}</div>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="WF.toggleGuideAudio()">
+                ${ui.isSpeaking ? '🔇 ' + esc(t('stopAudio')) : '🔊 ' + esc(t('listenGuide'))}
+              </button>
+            </div>
+            <h1 class="title-lg">${esc(g.title)}</h1>
+            <div class="grid grid-2">
+              ${g.sections.map(s => `
+                <div class="alert alert-soft">
+                  <strong class="text-sm">${esc(s.heading)}</strong>
+                  <ul style="margin:8px 0 0;padding-left:18px" class="text-sm muted">
+                    ${s.bullets.map(b => `<li style="margin-bottom:4px">${esc(b)}</li>`).join('')}
+                  </ul>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <div>
+                <h2 class="title-md">Circular Waste AI Advisor</h2>
+                <p class="text-xs subtle">${db.privacy.localOnlyAi || !db.privacy.geminiKey ? 'Smart Offline Guide Active (add optional Gemini key below for live LLM)' : 'Live Gemini AI + Offline Fallback'}</p>
+              </div>
+              <div class="tabs">
+                <button class="tab-btn ${ui.voiceLang === 'te' ? 'active' : ''}" onclick="WF.setField('voiceLang','te')">తెలుగు</button>
+                <button class="tab-btn ${ui.voiceLang === 'en' ? 'active' : ''}" onclick="WF.setField('voiceLang','en')">EN</button>
+                <button class="tab-btn ${ui.voiceLang === 'hi' ? 'active' : ''}" onclick="WF.setField('voiceLang','hi')">हिंदी</button>
+              </div>
+            </div>
+
+            ${ui.feedback ? `<div class="alert alert-amber">${esc(ui.feedback)}</div>` : ''}
+            ${ui.isListening ? `<div class="alert alert-emerald row"><span class="dot pulse"></span><span id="voice-interim">${esc(ui.interimTranscript || 'Listening... speak now')}</span></div>` : ''}
+
+            ${ui.chatMessages.length ? `
+              <div class="chat-scroll stack-sm" id="chat-scroll">
+                ${ui.chatMessages.map((m, idx) => `
+                  <div class="${m.role === 'user' ? 'chat-user' : 'chat-ai'}">
+                    <div class="row-between text-xs subtle" style="margin-bottom:4px">
+                      <strong>${m.role === 'user' ? 'You' : 'Advisor (' + esc(m.source) + ')'}</strong>
+                      ${m.role === 'ai' ? `<button type="button" class="btn btn-outline" style="min-height:26px;padding:0 8px;font-size:.75rem" onclick="WF.speakChatMsg(${idx})">🔊</button>` : ''}
+                    </div>
+                    <div class="text-sm" style="white-space:pre-line">${esc(m.text)}</div>
+                  </div>
+                `).join('')}
+                ${ui.aiThinking ? `<div class="chat-ai text-sm subtle">Thinking...</div>` : ''}
+              </div>
+            ` : `
+              <div class="row" style="flex-wrap:wrap">
+                ${samples.map((s, i) => `<button type="button" class="chip-btn" onclick="WF.askSample(${i})">${esc(s)}</button>`).join('')}
+              </div>
+            `}
+
+            <form class="row" onsubmit="WF.submitAi(event)">
+              <input id="f-ai-q" class="input" style="flex:1" value="${esc(ui.aiQuestion)}" oninput="WF.setDraft('aiQuestion', this.value)" placeholder="${esc(t('askPlaceholder'))}" />
+              <button type="button" class="btn ${ui.isListening ? 'btn-danger' : 'btn-outline'}" onclick="WF.askByVoice()">🎤 ${esc(ui.isListening ? 'Stop Mic' : t('speakBtn'))}</button>
+              <button type="submit" class="btn btn-primary" ${ui.aiThinking ? 'disabled' : ''}>${esc(ui.aiThinking ? 'Thinking...' : t('askBtn'))}</button>
+            </form>
+
+            <details class="text-xs subtle">
+              <summary style="cursor:pointer;font-weight:600">Optional: Live Gemini API Key</summary>
+              <div class="row" style="margin-top:8px">
+                <input id="f-ai-gemini-key" type="password" class="input" style="flex:1" value="${esc(db.privacy.geminiKey || '')}" oninput="WF.setGeminiKey(this.value)" placeholder="Paste Gemini API key for live cloud AI" />
+              </div>
+            </details>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRequests() {
+      const list = db.requests.filter(r => {
+        if (ui.reqFilter === 'all') return true;
+        if (ui.reqFilter === 'rural') return r.sector === 'rural_ngo';
+        if (ui.reqFilter === 'urban') return r.sector.startsWith('urban_');
+        return r.sector === 'industrial_etp';
+      });
+      return `
+        <div class="container-narrow stack">
+          <div class="row-between">
+            <button class="btn btn-outline" onclick="WF.nav('dashboard')">← ${esc(t('back'))}</button>
+            <div class="row">
+              ${['all','rural','urban','industrial'].map(f => `<button class="btn ${ui.reqFilter === f ? 'btn-primary' : 'btn-outline'}" style="text-transform:capitalize" onclick="WF.setField('reqFilter','${f}')">${f}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="row-between">
+            <div>
+              <h1 class="title-xl">${esc(t('navRequests'))}</h1>
+              <p class="text-sm subtle">Live tracking · Dispatch · Bills</p>
+            </div>
+            ${db.privacy.biometricLockEnabled && !ui.biometricUnlocked ? `<button class="btn btn-soft-emerald" onclick="WF.openBioModal()">🔓 ${esc(t('unlockBtn'))}</button>` : ''}
+          </div>
+
+          ${list.length ? list.map(r => {
+            const pendingMask = db.privacy.maskContactUntilAccepted && (r.status === 'pending' || r.status === 'declined');
+            const shieldMask = db.privacy.biometricLockEnabled && !ui.biometricUnlocked;
+            const masked = pendingMask || shieldMask;
+            return `
+              <div class="card stack-sm">
+                <div class="row-between">
+                  <div>
+                    <div class="text-xs subtle tabular-nums">${esc(r.id)} · ${esc(r.sector.replace('_',' ').toUpperCase())} · ${esc(r.createdAt)}</div>
+                    <h2 class="title-md">${esc(r.partnerName)}</h2>
+                    <div class="text-sm muted">${esc(r.summary)}</div>
+                  </div>
+                  <strong class="text-sm text-emerald">${esc(r.status.toUpperCase())}</strong>
+                </div>
+
+                <div class="grid grid-3 alert alert-soft">
+                  <div><div class="text-xs subtle">Contact</div><div class="text-sm" style="font-weight:600">${masked ? '🔒 ' : ''}${esc(maskVal(r.userPhone, masked, 'phone'))}</div></div>
+                  <div><div class="text-xs subtle">Location</div><div class="text-sm" style="font-weight:600">${esc(maskVal(r.address, masked, 'address'))}</div></div>
+                  <div><div class="text-xs subtle">Value</div><div class="text-sm tabular-nums" style="font-weight:700">${r.payoutAmount ? inr(r.payoutAmount) : r.bill ? inr(r.bill.total) + ' (GST)' : 'Upon review'}</div></div>
+                </div>
+
+                ${r.vehicle ? `<div class="alert alert-emerald text-sm">🚚 <strong>${esc(r.vehicle.type)} (${esc(r.vehicle.no)})</strong> · Driver: ${esc(r.vehicle.driver)} · ETA ${esc(r.vehicle.eta)}</div>` : ''}
+                ${r.bill ? `<div class="alert alert-amber text-sm">🧾 <strong>Bill ${esc(r.bill.no)}</strong> · Total ${inr(r.bill.total)} (Sub ${inr(r.bill.sub)} + 18% GST ${inr(r.bill.gst)}) · Pay to ${esc(r.bill.payTo)}</div>` : ''}
+
+                ${r.thread.map(m => `<div class="${m.from === 'user' ? 'alert alert-emerald' : 'alert alert-soft'} text-sm"><strong>${esc(m.from === 'user' ? 'You' : r.partnerName)} (${esc(m.time)}):</strong> ${esc(m.text)}</div>`).join('')}
+
+                <div class="row" style="border-top:1px solid var(--border);padding-top:10px">
+                  ${r.status === 'replied' ? `<button class="btn btn-primary" onclick="WF.patchReq('${esc(r.id)}','confirmed','Confirmed pickup schedule.')">Confirm Pickup</button>` : ''}
+                  ${r.status === 'vehicle' ? `<button class="btn btn-primary" onclick="WF.patchReq('${esc(r.id)}','completed','Handover confirmed & completed.')">Accept & Complete</button>` : ''}
+                  ${r.sector === 'industrial_etp' && r.status === 'billed' ? `<button class="btn btn-amber" onclick="WF.payBill('${esc(r.id)}')">💳 Pay Official Bill</button>` : ''}
+                  <form class="row" style="flex:1" onsubmit="WF.sendThread(event,'${esc(r.id)}')">
+                    <input id="th-${esc(r.id)}" class="input" style="flex:1" placeholder="Send message to partner..." />
+                    <button type="submit" class="btn btn-outline">Send</button>
+                  </form>
+                </div>
+              </div>
+            `;
+          }).join('') : '<div class="card text-sm muted" style="text-align:center;padding:32px">No requests yet. Submit one from Rural, Urban, or Industrial sectors.</div>'}
+        </div>
+      `;
+    }
+
+    function renderPrivacy() {
+      const p = db.privacy;
+      const u = db.currentUser;
+      const rows = [
+        { k: 'biometricLockEnabled', title: t('biometricLockTitle'), desc: t('biometricLockDesc') },
+        { k: 'maskContactUntilAccepted', title: t('maskContactTitle'), desc: t('maskContactDesc') },
+        { k: 'localOnlyAi', title: t('localAiTitle'), desc: t('localAiDesc') },
+        { k: 'highContrast', title: t('highContrastTitle'), desc: 'Increase border and text contrast for outdoor legibility.' },
+        { k: 'largeText', title: t('largeTextTitle'), desc: 'Scale typography up for effortless reading.' },
+        { k: 'browserNotifications', title: t('browserNotifyTitle'), desc: 'Show browser alerts when pickup requests update.' }
+      ];
+      return `
+        <div class="container-narrow stack">
+          <button class="btn btn-outline" style="align-self:flex-start" onclick="WF.nav('dashboard')">← ${esc(t('back'))}</button>
+          <div>
+            <h1 class="title-xl">${esc(t('privacyTitle'))}</h1>
+            <p class="text-sm muted">Manage biometric passkeys, contact masking, offline sync, and accessibility.</p>
+          </div>
+          ${ui.feedback ? `<div class="alert alert-emerald">${esc(ui.feedback)}</div>` : ''}
+
+          <div class="card row-between">
+            <div style="max-width:540px">
+              <div class="title-md">🔏 Biometric Passkey Authentication</div>
+              <p class="text-sm muted" style="margin-top:4px">${u.hasBiometric ? 'Enrolled · Device passkey active for quick sign-in & shield unlock.' : 'Enable passkey protection for your static workspace.'}</p>
+            </div>
+            <button class="btn btn-primary" onclick="WF.enrollBio()">${u.hasBiometric ? 'Re-enroll Passkey' : 'Enable Passkey'}</button>
+          </div>
+
+          <div class="card divider-list" style="padding:0">
+            ${rows.map(r => `
+              <div class="row-between" style="padding:16px 20px;flex-wrap:nowrap">
+                <div>
+                  <div class="text-sm" style="font-weight:700">${esc(r.title)}</div>
+                  <div class="text-sm muted">${esc(r.desc)}</div>
+                </div>
+                <button type="button" class="switch" role="switch" aria-checked="${p[r.k] ? 'true' : 'false'}" onclick="WF.togglePrivacy('${r.k}')">
+                  <span class="switch-knob"></span>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card stack-sm">
+            <div class="title-md">Optional Live Cloud AI (Gemini API Key)</div>
+            <p class="text-xs muted">Stored only in your browser localStorage. Leave blank to run 100% offline with built-in guides.</p>
+            <div class="row">
+              <input id="f-gemini-key" type="password" class="input" style="flex:1" value="${esc(p.geminiKey || '')}" oninput="WF.setGeminiKey(this.value)" placeholder="Paste Gemini API key (optional)" />
+            </div>
+          </div>
+
+          <div class="card row">
+            <button class="btn btn-outline" onclick="WF.exportJson()">⬇️ Export My Data (JSON)</button>
+            <button class="btn btn-danger" onclick="WF.resetAll()">🗑️ Erase Local Cache</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverlays() {
+      let html = '';
+      if (ui.notificationsOpen) {
+        html += `
+          <div class="backdrop" onclick="if(event.target===this) WF.toggleNotifications()">
+            <aside class="drawer">
+              <div class="row-between" style="padding:16px 20px;border-bottom:1px solid var(--border)">
+                <strong>🔔 ${esc(t('notificationsTitle'))}</strong>
+                <div class="row">
+                  <button class="btn btn-outline" style="min-height:32px;padding:0 10px;font-size:.78rem" onclick="WF.markAllRead()">${esc(t('markAllRead'))}</button>
+                  <button class="btn btn-outline" style="min-height:32px;padding:0 10px" onclick="WF.toggleNotifications()">✕</button>
+                </div>
+              </div>
+              <div style="overflow-y:auto;flex:1" class="divider-list">
+                ${db.notifications.length ? db.notifications.map(n => `
+                  <div style="padding:14px 20px;background:${n.read ? '#fff' : '#f0fdf4'}">
+                    <div class="row-between"><strong class="text-sm">${esc(n.title)}</strong><span class="text-xs subtle">${new Date(n.createdAt).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</span></div>
+                    <p class="text-sm muted" style="margin-top:4px">${esc(n.message)}</p>
+                  </div>
+                `).join('') : `<div style="padding:28px;text-align:center" class="text-sm subtle">${esc(t('noNotifications'))}</div>`}
+              </div>
+            </aside>
+          </div>
+        `;
+      }
+      if (ui.biometricModalOpen) {
+        html += `
+          <div class="backdrop modal-center" onclick="if(event.target===this) WF.closeBioModal()">
+            <div class="modal-card stack">
+              <div class="row-between">
+                <div class="icon-box icon-emerald">🔏</div>
+                <button class="btn btn-outline" style="min-height:34px;padding:0 10px" onclick="WF.closeBioModal()">✕</button>
+              </div>
+              <h2 class="title-lg">${esc(t('biometricLockTitle'))}</h2>
+              <p class="text-sm muted">${esc(t('unlockPrompt'))}</p>
+              <div class="row" style="justify-content:flex-end">
+                <button class="btn btn-outline" onclick="WF.closeBioModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="WF.unlockBio()">🔏 ${esc(t('unlockBtn'))}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      return html;
+    }
+
+    function render() {
+      const active = document.activeElement;
+      const focusId = active && active.id ? active.id : null;
+      let selStart = null, selEnd = null;
+      if (active && typeof active.selectionStart === 'number') {
+        try { selStart = active.selectionStart; selEnd = active.selectionEnd; } catch (e) {}
+      }
+
+      document.documentElement.classList.toggle('a11y-large-text', !!db.privacy.largeText);
+      document.documentElement.classList.toggle('a11y-high-contrast', !!db.privacy.highContrast);
+
+      let body = '';
+      if (!db.currentUser || db.view === 'auth') {
+        body = renderAuth();
+      } else if (db.view === 'dashboard') {
+        body = renderDashboard();
+      } else if (['rural','crop_residue','ngo_network'].includes(db.view)) {
+        body = renderRural();
+      } else if (['urban_ewaste','urban_concrete','urban_medical'].includes(db.view)) {
+        body = renderUrban();
+      } else if (db.view === 'industrial') {
+        body = renderIndustrial();
+      } else if (db.view === 'ai_guide') {
+        body = renderAiGuide();
+      } else if (db.view === 'requests') {
+        body = renderRequests();
+      } else {
+        body = renderPrivacy();
+      }
+
+      document.getElementById('app').innerHTML = renderTopNav() + '<main>' + body + '</main>' + renderOverlays() + renderLeafyWidget();
+
+      // Leafy introduces every page automatically (not on login / registration)
+      if (db.currentUser && db.view !== 'auth') {
+        const key = db.view + '|' + db.language;
+        if (ui.leafyKey !== key) {
+          ui.leafyKey = key;
+          if (!ui.leafyHidden && !ui.isListening) setTimeout(() => WF.leafyIntro(), 300);
+        }
+      } else {
+        ui.leafyKey = '';
+      }
+
+      if (focusId) {
+        const nextEl = document.getElementById(focusId);
+        if (nextEl) {
+          nextEl.focus({ preventScroll: true });
+          if (selStart !== null && typeof nextEl.setSelectionRange === 'function') {
+            try { nextEl.setSelectionRange(selStart, selEnd); } catch (e) {}
+          }
+        }
+      }
+    }
+
+    window.WF = {
+      nav(v) {
+        stopSpeech();
+        ui.feedback = '';
+        db.view = v;
+        savePersisted(db);
+        render();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      },
+      setLang(l) {
+        stopSpeech();
+        db.language = l;
+        ui.voiceLang = l;
+        savePersisted(db);
+        render();
+      },
+      setAuthTab(tab) { ui.authTab = tab; ui.authError = ''; render(); },
+      submitAuth(e) {
+        e.preventDefault();
+        ui.authError = '';
+        const name = document.getElementById('a-name').value.trim();
+        const pass = document.getElementById('a-pass').value;
+        if (ui.authTab === 'signup') {
+          const phone = document.getElementById('a-phone').value.trim();
+          const village = document.getElementById('a-village').value.trim();
+          const pass2 = document.getElementById('a-pass2').value;
+          if (pass !== pass2) { ui.authError = 'Passwords do not match.'; render(); return; }
+          if (db.users.some(u => u.name.toLowerCase() === name.toLowerCase())) {
+            ui.authError = 'Account already exists. Please sign in.'; render(); return;
+          }
+          const newUser = { id: 'u-' + Date.now(), name, phone, village, pass, hasBiometric: false };
+          db.users.push(newUser);
+          db.currentUser = newUser;
+        } else {
+          const found = db.users.find(u => u.name.toLowerCase() === name.toLowerCase() && u.pass === pass);
+          if (!found) { ui.authError = 'Invalid credentials.'; render(); return; }
+          db.currentUser = found;
+        }
+        db.view = 'dashboard';
+        savePersisted(db);
+        render();
+      },
+      quickDemo() {
+        db.currentUser = db.users[0];
+        db.view = 'dashboard';
+        ui.authError = '';
+        savePersisted(db);
+        render();
+      },
+      biometricLogin() {
+        const bioUser = db.users.find(u => u.hasBiometric) || db.users[0];
+        db.currentUser = bioUser;
+        db.view = 'dashboard';
+        savePersisted(db);
+        render();
+      },
+      signOut() {
+        stopSpeech();
+        db.currentUser = null;
+        db.view = 'auth';
+        ui.biometricUnlocked = false;
+        savePersisted(db);
+        render();
+      },
+      setPoint(p) {
+        if (ui.pointing !== p) { ui.pointing = p; render(); }
+      },
+      setRuralTab(tab) { ui.ruralTab = tab; ui.feedback = ''; render(); },
+      updateRuralCrop(k, val) { ui.ruralCrop[k] = val; render(); },
+      selectNgo(id) { ui.selectedNgoId = id; render(); },
+      setField(k, val) { ui[k] = val; render(); },
+      dictate(fieldKey) {
+        listenVoice(db.language, (txt) => { ui[fieldKey] = txt; render(); });
+      },
+      createRuralReq(ngoId) {
+        const ngo = db.ngos.find(n => n.id === ngoId);
+        if (!ngo) return;
+        const rate = ngo.rates[ui.ruralCrop.cropType] || 1850;
+        const payout = Math.round((parseFloat(ui.ruralCrop.tonnes) || 0) * rate);
+        const addr = ui.ruralCrop.address || db.currentUser.village;
+        const id = 'WF-' + Date.now().toString().slice(-6);
+        db.requests.unshift({
+          id, sector: 'rural_ngo', partnerId: ngo.id, partnerName: ngo.name,
+          userId: db.currentUser.id, userName: db.currentUser.name, userPhone: db.currentUser.phone,
+          address: addr,
+          summary: `${ui.ruralCrop.cropType.toUpperCase()} · ${ui.ruralCrop.tonnes} tonnes (${ui.ruralCrop.acres} acres)`,
+          payoutAmount: payout, ratePerTonne: rate, status: 'pending', createdAt: nowTime(),
+          thread: [{ from: 'user', text: ui.ruralNote.trim() || `Pickup request for ${ui.ruralCrop.tonnes} tonnes.`, time: nowTime() }]
+        });
+        ui.ruralNote = '';
+        ui.feedback = `Pickup request sent to ${ngo.name} (Est. ${inr(payout)}).`;
+        notify('New Rural Request', `${db.currentUser.name} sent a request to ${ngo.name}.`, id);
+        savePersisted(db);
+        render();
+      },
+      registerNgo(e) {
+        e.preventDefault();
+        const rate = parseInt(document.getElementById('rn-rate').value, 10) || 2000;
+        const ngo = {
+          id: 'ngo-' + Date.now(),
+          name: document.getElementById('rn-name').value.trim(),
+          regId: document.getElementById('rn-reg').value.trim(),
+          district: document.getElementById('rn-dist').value.trim(),
+          phone: document.getElementById('rn-phone').value.trim(),
+          rating: '5.0',
+          tagline: 'Registered live for direct crop residue buyback & free on-field pickup.',
+          rates: { paddy: rate, wheat: rate + 300, cotton: rate + 500, maize: rate + 50, sugarcane: rate - 100 }
+        };
+        db.ngos.unshift(ngo);
+        ui.feedback = `${ngo.name} is now live.`;
+        notify('New NGO Partner', `${ngo.name} joined the network.`);
+        savePersisted(db);
+        render();
+      },
+      selectUrban(id) { ui.selectedUrbanId = id; render(); },
+      updateUrban(k, val) { ui.urbanForm[k] = val; },
+      captureGps() {
+        if (!navigator.geolocation) { ui.feedback = 'Geolocation unavailable.'; render(); return; }
+        navigator.geolocation.getCurrentPosition(pos => {
+          ui.urbanForm.address = `GPS ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)} · ${db.currentUser.village}`;
+          ui.feedback = 'GPS coordinates captured.';
+          render();
+        }, () => { ui.feedback = 'GPS permission denied.'; render(); });
+      },
+      createUrbanReq(e) {
+        e.preventDefault();
+        const v = db.view;
+        const list = v === 'urban_ewaste' ? db.recyclers : v === 'urban_concrete' ? db.concreteProviders : db.medicalProviders;
+        const p = list.find(x => x.id === ui.selectedUrbanId) || list[0];
+        if (!p) return;
+        const sector = v === 'urban_ewaste' ? 'urban_ewaste' : v === 'urban_concrete' ? 'urban_concrete' : 'urban_medical';
+        const unit = v === 'urban_concrete' ? 'tonnes' : 'kg';
+        const addr = ui.urbanForm.address || db.currentUser.village;
+        const id = 'WF-' + Date.now().toString().slice(-6);
+        db.requests.unshift({
+          id, sector, partnerId: p.id, partnerName: p.name,
+          userId: db.currentUser.id, userName: db.currentUser.name, userPhone: db.currentUser.phone,
+          address: addr,
+          summary: `${v === 'urban_medical' ? ui.urbanForm.hospital + ' · ' : ''}${ui.urbanForm.weight} ${unit} (${ui.urbanForm.items})`,
+          status: 'pending', createdAt: nowTime(),
+          thread: [{ from: 'user', text: ui.urbanForm.note.trim() || `Requesting pickup for ${ui.urbanForm.items}.`, time: nowTime() }]
+        });
+        ui.urbanForm.note = '';
+        ui.feedback = `Request sent to ${p.name}.`;
+        notify('New Urban Request', `${db.currentUser.name} requested pickup from ${p.name}.`, id);
+        savePersisted(db);
+        render();
+      },
+      registerUrban(e) {
+        e.preventDefault();
+        const v = db.view;
+        const item = {
+          id: 'urb-' + Date.now(),
+          name: document.getElementById('up-name').value.trim(),
+          regId: document.getElementById('up-reg').value.trim(),
+          license: document.getElementById('up-reg').value.trim(),
+          city: document.getElementById('up-city').value.trim(),
+          phone: document.getElementById('up-phone').value.trim(),
+          accepts: document.getElementById('up-acc').value.trim() || 'Authorized waste',
+          rating: '5.0', tagline: 'Verified urban partner.'
+        };
+        if (v === 'urban_ewaste') db.recyclers.unshift(item);
+        else if (v === 'urban_concrete') db.concreteProviders.unshift(item);
+        else db.medicalProviders.unshift(item);
+        ui.feedback = `${item.name} is now live.`;
+        savePersisted(db);
+        render();
+      },
+      selectPlant(id) { ui.selectedPlantId = id; render(); },
+      createIndReq(e) {
+        e.preventDefault();
+        const p = db.industrialPlants.find(x => x.id === ui.selectedPlantId) || db.industrialPlants[0];
+        if (!p) return;
+        const waste = ALL_IND_TYPES.find(w => w.id === ui.indWasteId) || ALL_IND_TYPES[0];
+        const rate = p.rates[waste.id] || waste.baseRate;
+        const id = 'WF-' + Date.now().toString().slice(-6);
+        db.requests.unshift({
+          id, sector: 'industrial_etp', partnerId: p.id, partnerName: p.name,
+          userId: db.currentUser.id, userName: db.currentUser.name, userPhone: db.currentUser.phone,
+          address: ui.indAddress || db.currentUser.village,
+          summary: `${waste.name} · ${ui.indTonnes} tonnes`,
+          tonnes: parseFloat(ui.indTonnes) || 1, ratePerTonne: rate, status: 'pending', createdAt: nowTime(),
+          thread: [{ from: 'user', text: ui.indNote.trim() || `Hazardous waste manifest: ${ui.indTonnes}t ${waste.name}.`, time: nowTime() }]
+        });
+        ui.indNote = '';
+        ui.feedback = `Hazardous disposal request sent to ${p.name}.`;
+        notify('New Industrial Request', `${db.currentUser.name} sent manifest to ${p.name}.`, id);
+        savePersisted(db);
+        render();
+      },
+      registerPlant(e) {
+        e.preventDefault();
+        const rates = {};
+        ALL_IND_TYPES.forEach(w => { rates[w.id] = w.baseRate; });
+        const plant = {
+          id: 'etp-' + Date.now(),
+          name: document.getElementById('ep-name').value.trim(),
+          city: document.getElementById('ep-city').value.trim(),
+          manager: document.getElementById('ep-mgr').value.trim(),
+          phone: document.getElementById('ep-phone').value.trim(),
+          what: document.getElementById('ep-what').value.trim() || 'Effluent & hazardous treatment.',
+          rating: '5.0', rates
+        };
+        db.industrialPlants.unshift(plant);
+        ui.feedback = `${plant.name} is now live.`;
+        savePersisted(db);
+        render();
+      },
+      patchReq(id, status, msg) {
+        const r = db.requests.find(x => x.id === id);
+        if (!r) return;
+        if (status) r.status = status;
+        if (msg) r.thread.push({ from: 'partner', text: msg, time: nowTime() });
+        notify('Request Update', `${r.id} updated to ${r.status}.`, r.id);
+        savePersisted(db);
+        render();
+      },
+      dispatchVehicle(id, vType) {
+        const r = db.requests.find(x => x.id === id);
+        if (!r) return;
+        r.status = 'vehicle';
+        r.vehicle = { type: vType, no: 'TS-09-WF-4021', driver: 'Venkat Rao', phone: '+91 98480 91234', eta: '45 mins' };
+        r.thread.push({ from: 'partner', text: `${vType} dispatched to your location.`, time: nowTime() });
+        notify('Vehicle Dispatched', `Pickup vehicle on the way for ${r.id}.`, r.id);
+        savePersisted(db);
+        render();
+      },
+      issueGstBill(id) {
+        const r = db.requests.find(x => x.id === id);
+        if (!r) return;
+        const sub = Math.round((r.tonnes || 1) * (r.ratePerTonne || 10000));
+        const gst = Math.round(sub * 0.18);
+        r.status = 'billed';
+        r.bill = { no: 'GST-' + Date.now().toString().slice(-5), sub, gst, total: sub + gst, payTo: r.partnerName };
+        r.thread.push({ from: 'partner', text: `Official 18% GST bill generated for ${inr(sub + gst)}.`, time: nowTime() });
+        notify('Official Bill Issued', `Bill ready for ${r.id} (${inr(sub + gst)}).`, r.id);
+        savePersisted(db);
+        render();
+      },
+      payBill(id) {
+        const r = db.requests.find(x => x.id === id);
+        if (!r) return;
+        r.status = 'paid';
+        r.thread.push({ from: 'user', text: 'Completed UPI payment for GST invoice.', time: nowTime() });
+        notify('Payment Verified', `Payment completed for ${r.id}.`, r.id);
+        savePersisted(db);
+        render();
+      },
+      sendThread(e, id) {
+        e.preventDefault();
+        const el = document.getElementById('th-' + id);
+        const txt = el ? el.value.trim() : '';
+        if (!txt) return;
+        const r = db.requests.find(x => x.id === id);
+        if (!r) return;
+        r.thread.push({ from: 'user', text: txt, time: nowTime() });
+        savePersisted(db);
+        render();
+      },
+      openGuide(mode) {
+        stopSpeech();
+        ui.guideMode = mode;
+        ui.voiceLang = db.language;
+        ui.chatMessages = [];
+        db.view = 'ai_guide';
+        savePersisted(db);
+        render();
+      },
+      setGuideMode(mode) {
+        stopSpeech();
+        ui.guideMode = mode;
+        ui.chatMessages = [];
+        render();
+      },
+      toggleGuideAudio() {
+        if (ui.isSpeaking) { stopSpeech(); render(); return; }
+        const g = AI_GUIDES[ui.guideMode][db.language] || AI_GUIDES[ui.guideMode].en;
+        const txt = [g.title, g.summary, ...g.sections.flatMap(s => [s.heading, ...s.bullets])].join('. ');
+        speak(txt, db.language);
+      },
+      speakChatMsg(idx) {
+        const m = ui.chatMessages[idx];
+        if (m && m.text) speak(m.text, ui.voiceLang);
+      },
+      setDraft(k, val) { ui[k] = val; },
+      askSample(i) {
+        const q = aiSamples()[i];
+        if (q) WF.runAiQuery(q);
+      },
+      askByVoice() {
+        listenVoice(ui.voiceLang, (txt) => {
+          ui.aiQuestion = '';
+          WF.runAiQuery(txt);
+        });
+      },
+      submitAi(e) {
+        e.preventDefault();
+        if (ui.isListening) stopSpeech();
+        if (!ui.aiQuestion.trim() || ui.aiThinking) return;
+        const q = ui.aiQuestion.trim();
+        ui.aiQuestion = '';
+        WF.runAiQuery(q);
+      },
+      async runAiQuery(q) {
+        q = String(q || '').trim();
+        if (!q || ui.aiThinking) return;
+        const lang = /[\u0C00-\u0C7F]/.test(q) ? 'te' : /[\u0900-\u097F]/.test(q) ? 'hi' : ui.voiceLang;
+        const gMode = ui.chatOpen ? chatModeForView() : ui.guideMode;
+        const guide = AI_GUIDES[gMode][lang] || AI_GUIDES[gMode].en;
+        ui.feedback = '';
+        ui.interimTranscript = '';
+        ui.chatMessages.push({ role: 'user', text: q });
+        ui.aiThinking = true;
+        render();
+        scrollChatToEnd();
+
+        let answer = '';
+        let source = 'offline-guide';
+        if (navigator.onLine && !db.privacy.localOnlyAi && db.privacy.geminiKey) {
+          try {
+            const history = ui.chatMessages.slice(-7, -1).map(m => ({
+              role: m.role === 'user' ? 'user' : 'model',
+              parts: [{ text: m.text }]
+            }));
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(db.privacy.geminiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [...history, { role: 'user', parts: [{ text: q }] }],
+                systemInstruction: { parts: [{ text: `You are Leafy, a friendly circular-waste advisor for Indian farmers and households. Topic: ${guide.title}. Summary: ${guide.summary}. Reply concisely (under 120 words) in ${lang === 'te' ? 'Telugu' : lang === 'hi' ? 'Hindi' : 'English'} without markdown symbols.` }] }
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              const out = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+              if (out.trim()) { answer = out.replace(/[*_`#]/g, '').trim(); source = 'gemini-live'; }
+            } else {
+              ui.feedback = (res.status === 400 || res.status === 403)
+                ? 'Gemini rejected the API key. Using offline guide instead.'
+                : 'Gemini error (' + res.status + '). Using offline guide instead.';
+            }
+          } catch (e) {
+            ui.feedback = 'Could not reach Gemini. Using offline guide instead.';
+          }
+        }
+        if (!answer) answer = localGuideAnswer(q, guide, lang);
+        ui.aiThinking = false;
+        ui.chatMessages.push({ role: 'ai', text: answer, source });
+        render();
+        scrollChatToEnd();
+        speak(answer, lang);
+      },
+      pageHelp() {
+        if (ui.isSpeaking) { stopSpeech(); render(); return; }
+        ui.leafyHidden = false;
+        WF.leafyIntro(true);
+      },
+      leafyIntro(force) {
+        if (!db.currentUser || db.view === 'auth') return;
+        if (ui.isListening) return;
+        if (!force && ui.leafyHidden) return;
+        if (force && ui.isSpeaking) { stopSpeech(); render(); return; }
+        ui.leafyHidden = false;
+        const lang = db.language;
+        const h = PAGE_HELP[db.view] || PAGE_HELP.dashboard;
+        speak((LEAFY_SPOKEN_HELLO[lang] || LEAFY_SPOKEN_HELLO.en) + ' ' + (h[lang] || h.en), lang);
+      },
+      toggleChat() {
+        stopSpeech();
+        ui.chatOpen = !ui.chatOpen;
+        ui.leafyHidden = false;
+        if (ui.chatOpen) ui.voiceLang = db.language;
+        render();
+        scrollChatToEnd();
+        if (ui.chatOpen) setTimeout(() => { const i = document.getElementById('f-leafy-q'); if (i) i.focus(); }, 50);
+      },
+      closeChat() {
+        stopSpeech();
+        ui.chatOpen = false;
+        render();
+      },
+      hideLeafy() {
+        stopSpeech();
+        ui.leafyHidden = true;
+        render();
+      },
+      toggleNotifications() { ui.notificationsOpen = !ui.notificationsOpen; render(); },
+      markAllRead() {
+        db.notifications.forEach(n => { n.read = true; });
+        savePersisted(db);
+        render();
+      },
+      openBioModal() { ui.biometricModalOpen = true; render(); },
+      closeBioModal() { ui.biometricModalOpen = false; render(); },
+      unlockBio() { ui.biometricUnlocked = true; ui.biometricModalOpen = false; render(); },
+      enrollBio() {
+        db.currentUser.hasBiometric = true;
+        const target = db.users.find(u => u.id === db.currentUser.id);
+        if (target) target.hasBiometric = true;
+        db.privacy.biometricLockEnabled = true;
+        ui.feedback = 'Biometric passkey enrolled and Privacy Shield enabled.';
+        savePersisted(db);
+        render();
+      },
+      togglePrivacy(k) {
+        if (k === 'browserNotifications' && !db.privacy[k] && 'Notification' in window) {
+          Notification.requestPermission().then(perm => {
+            db.privacy.browserNotifications = perm === 'granted';
+            savePersisted(db);
+            render();
+          });
+          return;
+        }
+        db.privacy[k] = !db.privacy[k];
+        if (k === 'biometricLockEnabled' && !db.privacy[k]) ui.biometricUnlocked = false;
+        savePersisted(db);
+        render();
+      },
+      setGeminiKey(val) {
+        db.privacy.geminiKey = val.trim();
+        savePersisted(db);
+      },
+      exportJson() {
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), user: db.currentUser, requests: db.requests, notifications: db.notifications }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'wasteflow-static-export.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+      resetAll() {
+        const currentUser = db.currentUser;
+        db = createSeedState();
+        db.currentUser = currentUser;
+        db.view = currentUser ? 'privacy' : 'auth';
+        ui.feedback = 'Local cache reset to defaults.';
+        savePersisted(db);
+        render();
+      }
+    };
+
+    window.addEventListener('online', () => { ui.isOnline = true; render(); });
+    window.addEventListener('offline', () => { ui.isOnline = false; render(); });
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORE_KEY && e.newValue) {
+        try { db = JSON.parse(e.newValue); render(); } catch (err) {}
+      }
+    });
+    if (bc) {
+      bc.onmessage = (ev) => {
+        if (ev.data && ev.data.type === 'sync') {
+          db = ev.data.payload;
+          render();
+        }
+      };
+    }
+
+    render();
+  })();
+  </script>
+</body>
+</html>
